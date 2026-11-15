@@ -21,6 +21,7 @@ import { Route as DashboardIndexRouteImport } from './routes/dashboard.index'
 import { Route as DashboardAboutRouteImport } from './routes/dashboard.about'
 import { Route as DashboardAccountRouteImport } from './routes/dashboard.account'
 import { Route as DashboardSubscribersRouteImport } from './routes/dashboard.subscribers'
+import { Route as DashboardTestimonialsRouteImport } from './routes/dashboard.testimonials'
 import { Route as DashboardUsersRouteImport } from './routes/dashboard.users'
 import { Route as DashboardWorkRouteImport } from './routes/dashboard.work'
 import { Route as WorkIndexRouteImport } from './routes/work.index'
@@ -31,6 +32,8 @@ import { Route as DashboardAboutHistoryRouteImport } from './routes/dashboard.ab
 import { Route as DashboardAboutSkillsRouteImport } from './routes/dashboard.about.skills'
 import { Route as DashboardSubscribersIndexRouteImport } from './routes/dashboard.subscribers.index'
 import { Route as DashboardSubscribersNewRouteImport } from './routes/dashboard.subscribers.new'
+import { Route as DashboardTestimonialsIndexRouteImport } from './routes/dashboard.testimonials.index'
+import { Route as DashboardTestimonialsNewRouteImport } from './routes/dashboard.testimonials.new'
 import { Route as DashboardWorkIndexRouteImport } from './routes/dashboard.work.index'
 import { Route as DashboardWorkProjectidRouteImport } from './routes/dashboard.work.$projectid'
 import { Route as DashboardWorkNewRouteImport } from './routes/dashboard.work.new'
@@ -39,6 +42,7 @@ import { Route as DashboardAboutHistoryNewRouteImport } from './routes/dashboard
 import { Route as DashboardAboutSkillsIndexRouteImport } from './routes/dashboard.about.skills.index'
 import { Route as DashboardAboutSkillsNewRouteImport } from './routes/dashboard.about.skills.new'
 import { Route as DashboardSubscribersSubscriberidEditRouteImport } from './routes/dashboard.subscribers.$subscriberid.edit'
+import { Route as DashboardTestimonialsTestimonialidEditRouteImport } from './routes/dashboard.testimonials.$testimonialid.edit'
 import { Route as DashboardWorkProjectidIndexRouteImport } from './routes/dashboard.work.$projectid.index'
 import { Route as DashboardWorkProjectidEditRouteImport } from './routes/dashboard.work.$projectid.edit'
 import { Route as DashboardAboutHistoryExperienceidEditRouteImport } from './routes/dashboard.about.history.$experienceid.edit'
@@ -104,6 +108,11 @@ const DashboardSubscribersRoute = DashboardSubscribersRouteImport.update({
   path: '/subscribers',
   getParentRoute: () => DashboardRoute,
 } as any)
+const DashboardTestimonialsRoute = DashboardTestimonialsRouteImport.update({
+  id: '/testimonials',
+  path: '/testimonials',
+  getParentRoute: () => DashboardRoute,
+} as any)
 const DashboardUsersRoute = DashboardUsersRouteImport.update({
   id: '/users',
   path: '/users',
@@ -155,6 +164,18 @@ const DashboardSubscribersNewRoute = DashboardSubscribersNewRouteImport.update({
   path: '/new',
   getParentRoute: () => DashboardSubscribersRoute,
 } as any)
+const DashboardTestimonialsIndexRoute =
+  DashboardTestimonialsIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => DashboardTestimonialsRoute,
+  } as any)
+const DashboardTestimonialsNewRoute =
+  DashboardTestimonialsNewRouteImport.update({
+    id: '/new',
+    path: '/new',
+    getParentRoute: () => DashboardTestimonialsRoute,
+  } as any)
 const DashboardWorkIndexRoute = DashboardWorkIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -199,6 +220,12 @@ const DashboardSubscribersSubscriberidEditRoute =
     path: '/$subscriberid/edit',
     getParentRoute: () => DashboardSubscribersRoute,
   } as any)
+const DashboardTestimonialsTestimonialidEditRoute =
+  DashboardTestimonialsTestimonialidEditRouteImport.update({
+    id: '/$testimonialid/edit',
+    path: '/$testimonialid/edit',
+    getParentRoute: () => DashboardTestimonialsRoute,
+  } as any)
 const DashboardWorkProjectidIndexRoute =
   DashboardWorkProjectidIndexRouteImport.update({
     id: '/',
@@ -236,6 +263,7 @@ export interface FileRoutesByFullPath {
   '/dashboard/about': typeof DashboardAboutRouteWithChildren
   '/dashboard/account': typeof DashboardAccountRoute
   '/dashboard/subscribers': typeof DashboardSubscribersRouteWithChildren
+  '/dashboard/testimonials': typeof DashboardTestimonialsRouteWithChildren
   '/dashboard/users': typeof DashboardUsersRoute
   '/dashboard/work': typeof DashboardWorkRouteWithChildren
   '/work/$projectid': typeof WorkProjectidRoute
@@ -245,14 +273,17 @@ export interface FileRoutesByFullPath {
   '/dashboard/about/history': typeof DashboardAboutHistoryRouteWithChildren
   '/dashboard/about/skills': typeof DashboardAboutSkillsRouteWithChildren
   '/dashboard/subscribers/new': typeof DashboardSubscribersNewRoute
+  '/dashboard/testimonials/new': typeof DashboardTestimonialsNewRoute
   '/dashboard/work/$projectid': typeof DashboardWorkProjectidRouteWithChildren
   '/dashboard/work/new': typeof DashboardWorkNewRoute
   '/dashboard/about/': typeof DashboardAboutIndexRoute
   '/dashboard/subscribers/': typeof DashboardSubscribersIndexRoute
+  '/dashboard/testimonials/': typeof DashboardTestimonialsIndexRoute
   '/dashboard/work/': typeof DashboardWorkIndexRoute
   '/dashboard/about/history/new': typeof DashboardAboutHistoryNewRoute
   '/dashboard/about/skills/new': typeof DashboardAboutSkillsNewRoute
   '/dashboard/subscribers/$subscriberid/edit': typeof DashboardSubscribersSubscriberidEditRoute
+  '/dashboard/testimonials/$testimonialid/edit': typeof DashboardTestimonialsTestimonialidEditRoute
   '/dashboard/work/$projectid/edit': typeof DashboardWorkProjectidEditRoute
   '/dashboard/about/history/': typeof DashboardAboutHistoryIndexRoute
   '/dashboard/about/skills/': typeof DashboardAboutSkillsIndexRoute
@@ -274,13 +305,16 @@ export interface FileRoutesByTo {
   '/work': typeof WorkIndexRoute
   '/dashboard/about/brief': typeof DashboardAboutBriefRoute
   '/dashboard/subscribers/new': typeof DashboardSubscribersNewRoute
+  '/dashboard/testimonials/new': typeof DashboardTestimonialsNewRoute
   '/dashboard/work/new': typeof DashboardWorkNewRoute
   '/dashboard/about': typeof DashboardAboutIndexRoute
   '/dashboard/subscribers': typeof DashboardSubscribersIndexRoute
+  '/dashboard/testimonials': typeof DashboardTestimonialsIndexRoute
   '/dashboard/work': typeof DashboardWorkIndexRoute
   '/dashboard/about/history/new': typeof DashboardAboutHistoryNewRoute
   '/dashboard/about/skills/new': typeof DashboardAboutSkillsNewRoute
   '/dashboard/subscribers/$subscriberid/edit': typeof DashboardSubscribersSubscriberidEditRoute
+  '/dashboard/testimonials/$testimonialid/edit': typeof DashboardTestimonialsTestimonialidEditRoute
   '/dashboard/work/$projectid/edit': typeof DashboardWorkProjectidEditRoute
   '/dashboard/about/history': typeof DashboardAboutHistoryIndexRoute
   '/dashboard/about/skills': typeof DashboardAboutSkillsIndexRoute
@@ -301,6 +335,7 @@ export interface FileRoutesById {
   '/dashboard/about': typeof DashboardAboutRouteWithChildren
   '/dashboard/account': typeof DashboardAccountRoute
   '/dashboard/subscribers': typeof DashboardSubscribersRouteWithChildren
+  '/dashboard/testimonials': typeof DashboardTestimonialsRouteWithChildren
   '/dashboard/users': typeof DashboardUsersRoute
   '/dashboard/work': typeof DashboardWorkRouteWithChildren
   '/work/$projectid': typeof WorkProjectidRoute
@@ -310,14 +345,17 @@ export interface FileRoutesById {
   '/dashboard/about/history': typeof DashboardAboutHistoryRouteWithChildren
   '/dashboard/about/skills': typeof DashboardAboutSkillsRouteWithChildren
   '/dashboard/subscribers/new': typeof DashboardSubscribersNewRoute
+  '/dashboard/testimonials/new': typeof DashboardTestimonialsNewRoute
   '/dashboard/work/$projectid': typeof DashboardWorkProjectidRouteWithChildren
   '/dashboard/work/new': typeof DashboardWorkNewRoute
   '/dashboard/about/': typeof DashboardAboutIndexRoute
   '/dashboard/subscribers/': typeof DashboardSubscribersIndexRoute
+  '/dashboard/testimonials/': typeof DashboardTestimonialsIndexRoute
   '/dashboard/work/': typeof DashboardWorkIndexRoute
   '/dashboard/about/history/new': typeof DashboardAboutHistoryNewRoute
   '/dashboard/about/skills/new': typeof DashboardAboutSkillsNewRoute
   '/dashboard/subscribers/$subscriberid/edit': typeof DashboardSubscribersSubscriberidEditRoute
+  '/dashboard/testimonials/$testimonialid/edit': typeof DashboardTestimonialsTestimonialidEditRoute
   '/dashboard/work/$projectid/edit': typeof DashboardWorkProjectidEditRoute
   '/dashboard/about/history/': typeof DashboardAboutHistoryIndexRoute
   '/dashboard/about/skills/': typeof DashboardAboutSkillsIndexRoute
@@ -339,6 +377,7 @@ export interface FileRouteTypes {
     | '/dashboard/about'
     | '/dashboard/account'
     | '/dashboard/subscribers'
+    | '/dashboard/testimonials'
     | '/dashboard/users'
     | '/dashboard/work'
     | '/work/$projectid'
@@ -348,14 +387,17 @@ export interface FileRouteTypes {
     | '/dashboard/about/history'
     | '/dashboard/about/skills'
     | '/dashboard/subscribers/new'
+    | '/dashboard/testimonials/new'
     | '/dashboard/work/$projectid'
     | '/dashboard/work/new'
     | '/dashboard/about/'
     | '/dashboard/subscribers/'
+    | '/dashboard/testimonials/'
     | '/dashboard/work/'
     | '/dashboard/about/history/new'
     | '/dashboard/about/skills/new'
     | '/dashboard/subscribers/$subscriberid/edit'
+    | '/dashboard/testimonials/$testimonialid/edit'
     | '/dashboard/work/$projectid/edit'
     | '/dashboard/about/history/'
     | '/dashboard/about/skills/'
@@ -377,13 +419,16 @@ export interface FileRouteTypes {
     | '/work'
     | '/dashboard/about/brief'
     | '/dashboard/subscribers/new'
+    | '/dashboard/testimonials/new'
     | '/dashboard/work/new'
     | '/dashboard/about'
     | '/dashboard/subscribers'
+    | '/dashboard/testimonials'
     | '/dashboard/work'
     | '/dashboard/about/history/new'
     | '/dashboard/about/skills/new'
     | '/dashboard/subscribers/$subscriberid/edit'
+    | '/dashboard/testimonials/$testimonialid/edit'
     | '/dashboard/work/$projectid/edit'
     | '/dashboard/about/history'
     | '/dashboard/about/skills'
@@ -403,6 +448,7 @@ export interface FileRouteTypes {
     | '/dashboard/about'
     | '/dashboard/account'
     | '/dashboard/subscribers'
+    | '/dashboard/testimonials'
     | '/dashboard/users'
     | '/dashboard/work'
     | '/work/$projectid'
@@ -412,14 +458,17 @@ export interface FileRouteTypes {
     | '/dashboard/about/history'
     | '/dashboard/about/skills'
     | '/dashboard/subscribers/new'
+    | '/dashboard/testimonials/new'
     | '/dashboard/work/$projectid'
     | '/dashboard/work/new'
     | '/dashboard/about/'
     | '/dashboard/subscribers/'
+    | '/dashboard/testimonials/'
     | '/dashboard/work/'
     | '/dashboard/about/history/new'
     | '/dashboard/about/skills/new'
     | '/dashboard/subscribers/$subscriberid/edit'
+    | '/dashboard/testimonials/$testimonialid/edit'
     | '/dashboard/work/$projectid/edit'
     | '/dashboard/about/history/'
     | '/dashboard/about/skills/'
@@ -525,6 +574,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardSubscribersRouteImport
       parentRoute: typeof DashboardRoute
     }
+    '/dashboard/testimonials': {
+      id: '/dashboard/testimonials'
+      path: '/testimonials'
+      fullPath: '/dashboard/testimonials'
+      preLoaderRoute: typeof DashboardTestimonialsRouteImport
+      parentRoute: typeof DashboardRoute
+    }
     '/dashboard/users': {
       id: '/dashboard/users'
       path: '/users'
@@ -595,6 +651,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardSubscribersNewRouteImport
       parentRoute: typeof DashboardSubscribersRoute
     }
+    '/dashboard/testimonials/': {
+      id: '/dashboard/testimonials/'
+      path: '/'
+      fullPath: '/dashboard/testimonials/'
+      preLoaderRoute: typeof DashboardTestimonialsIndexRouteImport
+      parentRoute: typeof DashboardTestimonialsRoute
+    }
+    '/dashboard/testimonials/new': {
+      id: '/dashboard/testimonials/new'
+      path: '/new'
+      fullPath: '/dashboard/testimonials/new'
+      preLoaderRoute: typeof DashboardTestimonialsNewRouteImport
+      parentRoute: typeof DashboardTestimonialsRoute
+    }
     '/dashboard/work/': {
       id: '/dashboard/work/'
       path: '/'
@@ -650,6 +720,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/dashboard/subscribers/$subscriberid/edit'
       preLoaderRoute: typeof DashboardSubscribersSubscriberidEditRouteImport
       parentRoute: typeof DashboardSubscribersRoute
+    }
+    '/dashboard/testimonials/$testimonialid/edit': {
+      id: '/dashboard/testimonials/$testimonialid/edit'
+      path: '/$testimonialid/edit'
+      fullPath: '/dashboard/testimonials/$testimonialid/edit'
+      preLoaderRoute: typeof DashboardTestimonialsTestimonialidEditRouteImport
+      parentRoute: typeof DashboardTestimonialsRoute
     }
     '/dashboard/work/$projectid/': {
       id: '/dashboard/work/$projectid/'
@@ -749,6 +826,24 @@ const DashboardSubscribersRouteChildren: DashboardSubscribersRouteChildren = {
 const DashboardSubscribersRouteWithChildren =
   DashboardSubscribersRoute._addFileChildren(DashboardSubscribersRouteChildren)
 
+interface DashboardTestimonialsRouteChildren {
+  DashboardTestimonialsNewRoute: typeof DashboardTestimonialsNewRoute
+  DashboardTestimonialsIndexRoute: typeof DashboardTestimonialsIndexRoute
+  DashboardTestimonialsTestimonialidEditRoute: typeof DashboardTestimonialsTestimonialidEditRoute
+}
+
+const DashboardTestimonialsRouteChildren: DashboardTestimonialsRouteChildren = {
+  DashboardTestimonialsNewRoute: DashboardTestimonialsNewRoute,
+  DashboardTestimonialsIndexRoute: DashboardTestimonialsIndexRoute,
+  DashboardTestimonialsTestimonialidEditRoute:
+    DashboardTestimonialsTestimonialidEditRoute,
+}
+
+const DashboardTestimonialsRouteWithChildren =
+  DashboardTestimonialsRoute._addFileChildren(
+    DashboardTestimonialsRouteChildren,
+  )
+
 interface DashboardWorkProjectidRouteChildren {
   DashboardWorkProjectidEditRoute: typeof DashboardWorkProjectidEditRoute
   DashboardWorkProjectidIndexRoute: typeof DashboardWorkProjectidIndexRoute
@@ -785,6 +880,7 @@ interface DashboardRouteChildren {
   DashboardAboutRoute: typeof DashboardAboutRouteWithChildren
   DashboardAccountRoute: typeof DashboardAccountRoute
   DashboardSubscribersRoute: typeof DashboardSubscribersRouteWithChildren
+  DashboardTestimonialsRoute: typeof DashboardTestimonialsRouteWithChildren
   DashboardUsersRoute: typeof DashboardUsersRoute
   DashboardWorkRoute: typeof DashboardWorkRouteWithChildren
   DashboardIndexRoute: typeof DashboardIndexRoute
@@ -794,6 +890,7 @@ const DashboardRouteChildren: DashboardRouteChildren = {
   DashboardAboutRoute: DashboardAboutRouteWithChildren,
   DashboardAccountRoute: DashboardAccountRoute,
   DashboardSubscribersRoute: DashboardSubscribersRouteWithChildren,
+  DashboardTestimonialsRoute: DashboardTestimonialsRouteWithChildren,
   DashboardUsersRoute: DashboardUsersRoute,
   DashboardWorkRoute: DashboardWorkRouteWithChildren,
   DashboardIndexRoute: DashboardIndexRoute,

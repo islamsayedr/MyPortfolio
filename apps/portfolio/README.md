@@ -24,7 +24,7 @@ Routes:
 - `/about` — about and skills
 - `/for-designers` — coming soon page
 
-Dashboard routes share the main domain: `/login`, `/dashboard`, `/dashboard/account`, and admin-only `/dashboard/users`, `/dashboard/about` (brief, skills, and work history), `/dashboard/subscribers`, and `/dashboard/work` (portfolio CRUD, drafts, publishing, and display order). No dashboard subdomain is required. See [Dashboard setup](docs/dashboard.md) for Supabase migration, credentials, role security, and callback configuration.
+Dashboard routes share the main domain: `/login`, `/dashboard`, `/dashboard/account`, and admin-only `/dashboard/users`, `/dashboard/about` (brief, skills, and work history), `/dashboard/subscribers`, `/dashboard/testimonials` (comments, names, titles, countries, and publication), and `/dashboard/work` (portfolio CRUD, drafts, publishing, and display order). No dashboard subdomain is required. See [Dashboard setup](docs/dashboard.md) for Supabase migration, credentials, role security, and callback configuration.
 
 Build with `npm run build`, check TypeScript with `npm run typecheck`, and preview with `npm run start`.
 

@@ -7,10 +7,15 @@ import { Page } from '../components'
 import { ProjectCard } from '../projects'
 import { getPublishedWork } from '../work/public.functions'
 import type { Project } from '../work/types'
-import { testimonials, ReviewCard } from '../reviews'
+import { ReviewCard } from '../reviews'
+import { getFeaturedTestimonials } from '../testimonials/public.functions'
+import type { PublicTestimonial } from '../testimonials/types'
 import { animatedHeadingClass, containerClass, focusClass, primaryButtonClass, sectionHeaderClass, sectionHeadingClass, viewMoreClass } from '../ui'
 
-export const Route = createFileRoute('/')({ loader: () => getPublishedWork(), component: HomePage, head: ({ matches }) => localizedHead(localeFromMatches(matches)) })
+export const Route = createFileRoute('/')({ loader: async () => {
+  const [work, reviews] = await Promise.all([getPublishedWork(), getFeaturedTestimonials()])
+  return { work, reviews }
+}, component: HomePage, head: ({ matches }) => localizedHead(localeFromMatches(matches)) })
 
 const workflow = [
   { title: 'Discover', description: 'Understand your goals, your users, and the problem worth solving.' },
@@ -20,7 +25,7 @@ const workflow = [
 ]
 
 function HomePage() {
-  const work = Route.useLoaderData()
+  const { work, reviews } = Route.useLoaderData()
   const { t, number } = useLocale()
   const socialClass = `grid size-11 shrink-0 place-items-center bg-paper text-[17px] text-muted hover:bg-accent hover:text-paper ${focusClass}`
   const contactSocialClass = 'grid size-12 place-items-center bg-white text-xl text-accent shadow-[0_6px_24px_#0003] hover:bg-[#f8e6ed] focus-visible:outline-2 focus-visible:outline-white focus-visible:outline-offset-4'
@@ -77,8 +82,8 @@ function HomePage() {
       </section>
 
       <section className={`${containerClass} py-16 md:py-24`} aria-labelledby="feedback-heading">
-        <div className={sectionHeaderClass}><h2 className={`${sectionHeadingClass} max-md:text-2xl`} id="feedback-heading">{t('Kind words from clients')}</h2><Link className={viewMoreClass} to="/reviews">{t('View more')} <ArrowRightLinear className="rtl:rotate-180" size={18} aria-hidden="true" /></Link></div>
-        <ReviewCarousel />
+        <div className={sectionHeaderClass}><h2 className={`${sectionHeadingClass} max-md:text-2xl`} id="feedback-heading">{t('Kind words from clients')}</h2><Link className={viewMoreClass} to="/reviews" search={{ page: 0 }}>{t('View more')} <ArrowRightLinear className="rtl:rotate-180" size={18} aria-hidden="true" /></Link></div>
+        {reviews.unavailable ? <p className="text-sm text-muted" role="status">{t('Testimonials are temporarily unavailable. Please try again later.')}</p> : reviews.testimonials.length ? <ReviewCarousel reviews={reviews.testimonials} /> : <p className="text-sm text-muted">{t('No testimonials published yet.')}</p>}
       </section>
     </main>
   </Page>
@@ -105,10 +110,10 @@ function MoreCard({ reviews = false }: { reviews?: boolean }) {
   </article>
 }
 
-function ReviewCarousel() {
+function ReviewCarousel({ reviews }: { reviews: PublicTestimonial[] }) {
   const { t } = useLocale()
-  return <Carousel label={t('Client reviews')} items={[...testimonials.map(review => ({
-    label: t('Review by {name}', { name: review[1] }),
+  return <Carousel label={t('Client reviews')} items={[...reviews.map(review => ({
+    label: t('Review by {name}', { name: review.reviewer_name }),
     content: <ReviewCard review={review} />,
   })), {
     label: t('Explore all client reviews'),

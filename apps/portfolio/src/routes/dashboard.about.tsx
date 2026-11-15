@@ -1,6 +1,6 @@
-import { createFileRoute, Link, Outlet, redirect } from '@tanstack/react-router'
+import { createFileRoute, Outlet, redirect } from '@tanstack/react-router'
 import { useLocale } from '../localization'
-import { focusClass } from '../ui'
+import { TabNav, TabLink } from '../ui/tabs'
 
 export const Route = createFileRoute('/dashboard/about')({
   beforeLoad: ({ context }) => {
@@ -12,14 +12,15 @@ export const Route = createFileRoute('/dashboard/about')({
 function AboutLayout() {
   const { t } = useLocale()
   return <>
-    <nav className="mb-8 flex flex-wrap gap-2 border-b border-ink/10 pb-4" aria-label={t('About management')}>
+    <div className="mb-8 flex flex-wrap items-center gap-4">
+      <TabNav aria-label={t('About management')} className="flex-1">
       {([
         { to: '/dashboard/about/brief', label: 'Brief summary' },
         { to: '/dashboard/about/skills', label: 'Skills & tools' },
         { to: '/dashboard/about/history', label: 'Work history' },
-      ] as const).map(item => <Link key={item.to} to={item.to} className={`border border-ink/15 bg-white px-3 py-2 text-sm text-muted hover:text-accent ${focusClass}`} activeProps={{ className: '!border-accent !text-accent bg-accent/5' }}>{t(item.label)}</Link>)}
-      <Link className={`ms-auto px-3 py-2 text-sm text-accent ${focusClass}`} to="/about">{t('View about page')}</Link>
-    </nav>
+      ] as const).map(item => <TabLink key={item.to} to={item.to}>{t(item.label)}</TabLink>)}
+      </TabNav>
+    </div>
     <Outlet />
   </>
 }

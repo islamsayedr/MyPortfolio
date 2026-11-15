@@ -1,6 +1,6 @@
 import { Link, useRouter } from '@tanstack/react-router'
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
-import { Home2Linear, Home2Bold, UserRoundedLinear, UserRoundedBold, UsersGroupRoundedLinear, UsersGroupRoundedBold, Logout3Linear, ArrowRightLinear, FolderLinear, FolderBold, LetterLinear, LetterBold } from 'solar-icon-set'
+import { DashboardIcon } from './icons'
 import { LocaleSwitcher, useLocale } from '../localization'
 import { signOut } from '../auth/actions.functions'
 import type { DashboardSession } from '../auth/types'
@@ -80,13 +80,14 @@ export function DashboardShell({ session, children }: { session: DashboardSessio
   const sidebarStyle = { '--sidebar-width': `min(${dragWidth ?? sidebarWidth}px, calc(100vw - 4rem))` } as CSSProperties
   const [error, setError] = useState('')
   const navigation = [
-    { to: '/dashboard', label: 'Overview', icon: Home2Linear, activeIcon: Home2Bold },
+    { to: '/dashboard', label: 'Overview', icon: 'overview' },
     ...(session.user?.role === 'admin' ? [
-      { to: '/dashboard/work', label: 'Work', icon: FolderLinear, activeIcon: FolderBold },
-      { to: '/dashboard/about', label: 'About', icon: UserRoundedLinear, activeIcon: UserRoundedBold },
-      { to: '/dashboard/users', label: 'Users', icon: UsersGroupRoundedLinear, activeIcon: UsersGroupRoundedBold },
-      { to: '/dashboard/subscribers', label: 'Subscribers', icon: LetterLinear, activeIcon: LetterBold },
-    ] : []),
+      { to: '/dashboard/work', label: 'Work', icon: 'work' },
+      { to: '/dashboard/about', label: 'About', icon: 'about' },
+      { to: '/dashboard/testimonials', label: 'Testimonials', icon: 'testimonials' },
+      { to: '/dashboard/users', label: 'Users', icon: 'users' },
+      { to: '/dashboard/subscribers', label: 'Subscribers', icon: 'subscribers' },
+    ] as const : []),
   ] as const
   const actionClass = `flex min-h-11 w-full items-center gap-2.5 px-2.5 py-2 text-[13px] md:min-h-10 text-muted hover:bg-paper hover:text-accent ${alignment} ${focusClass}`
 
@@ -102,32 +103,26 @@ export function DashboardShell({ session, children }: { session: DashboardSessio
         </Link>
         <button ref={toggle} type="button" className={`group/sidebar-toggle grid size-8 shrink-0 cursor-pointer place-items-center border text-muted hover:bg-paper hover:text-accent ${expanded === null ? 'mx-auto border-transparent md:ms-auto md:me-0 md:border-ink/15' : expanded ? 'ms-auto border-ink/15' : 'mx-auto border-transparent'} ${focusClass}`} aria-label={t(isExpanded ? 'Collapse sidebar' : 'Expand sidebar')} aria-expanded={isExpanded} aria-controls="dashboard-sidebar-navigation" title={t(isExpanded ? 'Collapse sidebar' : 'Expand sidebar')} onClick={() => setExpanded(!isExpanded)}>
           <img src="/icons/logo.svg" alt="" aria-hidden="true" className={`col-start-1 row-start-1 size-7 transition-opacity duration-150 group-hover/sidebar-header:opacity-0 group-focus-visible/sidebar-toggle:opacity-0 motion-reduce:transition-none ${expanded === null ? 'md:hidden' : expanded ? 'hidden' : ''}`} />
-          <ArrowRightLinear size={18} aria-hidden="true" className={`col-start-1 row-start-1 transition-opacity duration-150 motion-reduce:transition-none ${expanded === null ? 'opacity-0 group-hover/sidebar-header:opacity-100 group-focus-visible/sidebar-toggle:opacity-100 md:rotate-180 md:opacity-100 rtl:rotate-180 md:rtl:rotate-0' : expanded ? 'rotate-180 rtl:rotate-0' : 'opacity-0 group-hover/sidebar-header:opacity-100 group-focus-visible/sidebar-toggle:opacity-100 rtl:rotate-180'}`} />
+          <DashboardIcon name="arrow" size={18} className={`col-start-1 row-start-1 transition-opacity duration-150 motion-reduce:transition-none ${expanded === null ? 'opacity-0 group-hover/sidebar-header:opacity-100 group-focus-visible/sidebar-toggle:opacity-100 md:rotate-180 md:opacity-100 rtl:rotate-180 md:rtl:rotate-0' : expanded ? 'rotate-180 rtl:rotate-0' : 'opacity-0 group-hover/sidebar-header:opacity-100 group-focus-visible/sidebar-toggle:opacity-100 rtl:rotate-180'}`} />
         </button>
       </div>
 
       <nav id="dashboard-sidebar-navigation" className="min-h-0 flex-1 space-y-1 overflow-y-auto" aria-label={t('Dashboard navigation')}>
-        {navigation.map(({ to, label, icon: Icon, activeIcon: ActiveIcon }) => <Link key={to} to={to} className={`flex min-h-11 items-center gap-2.5 border-s-2 border-transparent px-2.5 py-2 text-[13px] text-muted hover:bg-paper md:min-h-10 ${alignment} ${focusClass}`} activeProps={{ className: '!border-accent bg-accent/5 !text-accent font-medium' }} activeOptions={{ exact: to === '/dashboard' }} aria-label={t(label)} title={t(label)} onClick={() => { if (!wideScreen) setExpanded(false) }}>
-          {({ isActive }) => {
-            const ItemIcon = isActive ? ActiveIcon : Icon
-            return <><ItemIcon size={20} aria-hidden="true" data-icon-variant={isActive ? 'solid' : 'outline'} /><span className={labelClass}>{t(label)}</span></>
-          }}
+        {navigation.map(({ to, label, icon }) => <Link key={to} to={to} className={`flex min-h-11 items-center gap-2.5 border-s-2 border-transparent px-2.5 py-2 text-[13px] text-muted hover:bg-paper md:min-h-10 ${alignment} ${focusClass}`} activeProps={{ className: '!border-accent bg-accent/5 !text-accent font-medium' }} activeOptions={{ exact: to === '/dashboard' }} aria-label={t(label)} title={t(label)} onClick={() => { if (!wideScreen) setExpanded(false) }}>
+          {({ isActive }) => <><DashboardIcon name={icon} active={isActive} /><span className={labelClass}>{t(label)}</span></>}
         </Link>)}
       </nav>
 
       <div className="shrink-0 space-y-0.5 border-t border-ink/10">
         <Link to="/dashboard/account" className={actionClass} activeProps={{ className: 'bg-accent/5 !text-accent font-medium' }} aria-label={t('My account')} title={t('My account')} onClick={() => { if (!wideScreen) setExpanded(false) }}>
-          {({ isActive }) => {
-            const AccountIcon = isActive ? UserRoundedBold : UserRoundedLinear
-            return <><AccountIcon size={20} aria-hidden="true" data-icon-variant={isActive ? 'solid' : 'outline'} /><span className={labelClass}>{t('My account')}</span></>
-          }}
+          {({ isActive }) => <><DashboardIcon name="account" active={isActive} /><span className={labelClass}>{t('My account')}</span></>}
         </Link>
         <LocaleSwitcher placement="top-start" labelClassName={labelClass} className={alignment} />
         {session.user && <button className={`${actionClass} cursor-pointer disabled:cursor-wait disabled:opacity-50`} type="button" disabled={pending} aria-busy={pending} aria-label={t(pending ? 'Signing out…' : 'Sign out')} title={t('Sign out')} onClick={async () => {
           setPending(true); setError('')
           try { await signOut(); window.location.assign('/login') } catch { setError('Unable to sign out. Please try again.'); setPending(false) }
         }}>
-          <Logout3Linear size={20} aria-hidden="true" /><span className={labelClass}>{t(pending ? 'Signing out…' : 'Sign out')}</span>
+          <DashboardIcon name="logout" /><span className={labelClass}>{t(pending ? 'Signing out…' : 'Sign out')}</span>
         </button>}
       </div>
       <div role="separator" tabIndex={0} aria-label={t('Resize sidebar')} aria-description={t('Drag to resize. At the minimum width, the sidebar collapses. Use arrow keys to resize, Home to collapse, and End for maximum width.')} aria-orientation="vertical" aria-controls="dashboard-sidebar" aria-valuemin={SIDEBAR_COLLAPSED_WIDTH} aria-valuemax={SIDEBAR_MAX_WIDTH} aria-valuenow={visibleWidth} aria-valuetext={visibleWidth === SIDEBAR_COLLAPSED_WIDTH ? t('Collapsed') : t('{width} pixels', { width: number(visibleWidth) })} title={t('Resize sidebar')} className="absolute inset-y-0 -end-1 z-20 hidden w-2 cursor-col-resize touch-none select-none hover:bg-accent/15 focus-visible:bg-accent/20 focus-visible:outline-2 focus-visible:outline-accent focus-visible:-outline-offset-2 md:block" onPointerDown={event => {

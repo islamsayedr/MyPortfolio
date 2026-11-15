@@ -1,12 +1,20 @@
 import type { WorkRow, WorkFields } from '../work/types'
 import type { BriefRow, SkillRow, SkillFields, HistoryRow, HistoryFields } from '../about/types'
 
+import type { TestimonialRow, TestimonialFields } from '../testimonials/types'
+
 export type ProfileRow = { id: string; email: string; display_name: string; created_at: string }
 export type RoleRow = { user_id: string; role: 'user' | 'admin' }
 
 export type Database = {
   public: {
     Tables: {
+      testimonials: {
+        Row: TestimonialRow
+        Insert: TestimonialFields
+        Update: Partial<TestimonialFields>
+        Relationships: []
+      }
       about_profile: {
         Row: BriefRow
         Insert: never

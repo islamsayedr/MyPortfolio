@@ -12,6 +12,9 @@ The public portfolio and dashboard share the main domain:
 | `https://example.com/dashboard` | Protected member/admin overview |
 | `https://example.com/dashboard/account` | Own account settings |
 | `https://example.com/dashboard/users` | Admin-only account/role management |
+| `https://example.com/dashboard/testimonials` | Admin-only testimonial list and deletion |
+| `https://example.com/dashboard/testimonials/new` | Create a testimonial |
+| `https://example.com/dashboard/testimonials/TESTIMONIAL_UUID/edit` | Edit a testimonial |
 | `https://example.com/dashboard/about` | About management (redirects to brief) |
 | `https://example.com/dashboard/about/brief` | Edit the brief summary |
 | `https://example.com/dashboard/about/skills` | Skills list with display order, add/edit/delete |
@@ -93,6 +96,18 @@ Presentation bodies are fetched only for detail/edit/preview reads, not for the 
 The homepage, work index, and project details read published database records through an anonymous server-side client. RLS independently hides drafts from visitors and members; only verified admins may write. Mutations are POST server functions with the existing CSRF protection. Updates and deletes match the last-read database timestamp to reject stale edits.
 
 Before credentials/the work table are configured, public pages retain the original static samples. A successfully loaded empty table never falls back to samples: unpublished/deleted projects stay hidden. Other database failures show an unavailable message, not sample projects.
+
+## Manage testimonials
+
+Apply `supabase/migrations/20261115013526_testimonials_management.sql` after the accounts migration. This migration has been applied to the connected hosted project through Supabase MCP.
+
+The `testimonials` table stores the comment, reviewer name, reviewer title, country, publication flag, display order, and database-managed IDs/timestamps. There are **no rating or client-image fields**. The three existing public comments are preserved as published records. Their reviewer titles were not supplied, so those remain empty instead of being invented.
+
+Open **Testimonials** in the admin sidebar to add, edit, publish/unpublish, order, or delete entries. New entries default to private drafts. The reviewer title is optional; comments, names, and countries are required. Lower display-order numbers appear first. Lists are paginated, deletion requires confirmation, and timestamp checks reject stale edits/deletes.
+
+The landing page reads the first three published testimonials anonymously, in parallel with work projects. `/reviews` reads the same published records with 20-row pagination. Public cards show only the comment, name, optional title, and country as text—no stars, numeric ratings, avatars, or client images.
+
+Server functions verify administrator access for every management operation. RLS independently restricts writes and draft reads to database-backed administrators; visitors and members can read only published rows. Column grants protect IDs and timestamps. No service-role key is needed. Successful empty reads remain empty rather than restoring removed sample content; failures display an unavailable state. Original sample comments are used only before credentials/the table are configured.
 
 ## Manage the about page
 
