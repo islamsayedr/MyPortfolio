@@ -2,18 +2,13 @@ import { Link, useRouter } from '@tanstack/react-router'
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { DashboardIcon } from './icons'
 import { LocaleSwitcher, useLocale } from '../localization'
-import { signOut } from '../auth/actions.functions'
+import { signOut } from '../auth/client'
 import type { DashboardSession } from '../auth/types'
 import { focusClass, primaryButtonClass } from '../ui'
 import { DashboardBreadcrumbs } from './breadcrumbs'
 import { clampSidebarDragWidth, resolveSidebarWidth, SIDEBAR_COLLAPSED_WIDTH, SIDEBAR_DEFAULT_WIDTH, SIDEBAR_MAX_WIDTH, SIDEBAR_MIN_WIDTH, SIDEBAR_WIDTH_KEY } from './sidebar-size'
 
 export const fieldClass = `w-full min-w-0 border border-ink/20 bg-white px-3 py-2.5 text-sm ${focusClass}`
-
-export function SetupNotice() {
-  const { t } = useLocale()
-  return <section className="border border-accent/20 bg-white p-6 md:p-8"><h1 className="mb-4 font-display text-3xl font-bold">{t('Dashboard setup required')}</h1><p className="mb-4 text-sm leading-relaxed text-muted">{t('Connect Supabase and apply the account migration to enable sign-in and dashboard features.')}</p><ul className="list-inside list-disc space-y-2 text-xs text-muted" dir="ltr"><li>SUPABASE_URL</li><li>SUPABASE_PUBLISHABLE_KEY</li><li>PUBLIC_SITE_URL</li></ul><p className="mt-5 text-xs text-muted">{t('Setup instructions are in docs/dashboard.md.')}</p></section>
-}
 
 export function DashboardError() {
   const { t } = useLocale()
@@ -81,13 +76,10 @@ export function DashboardShell({ session, children }: { session: DashboardSessio
   const [error, setError] = useState('')
   const navigation = [
     { to: '/dashboard', label: 'Overview', icon: 'overview' },
-    ...(session.user?.role === 'admin' ? [
-      { to: '/dashboard/work', label: 'Work', icon: 'work' },
-      { to: '/dashboard/about', label: 'About', icon: 'about' },
-      { to: '/dashboard/testimonials', label: 'Testimonials', icon: 'testimonials' },
-      { to: '/dashboard/users', label: 'Users', icon: 'users' },
-      { to: '/dashboard/subscribers', label: 'Subscribers', icon: 'subscribers' },
-    ] as const : []),
+    { to: '/dashboard/work', label: 'Work', icon: 'work' },
+    { to: '/dashboard/about', label: 'About', icon: 'about' },
+    { to: '/dashboard/testimonials', label: 'Testimonials', icon: 'testimonials' },
+    { to: '/dashboard/subscribers', label: 'Subscribers', icon: 'subscribers' },
   ] as const
   const actionClass = `flex min-h-11 w-full items-center gap-2.5 px-2.5 py-2 text-[13px] md:min-h-10 text-muted hover:bg-paper hover:text-accent ${alignment} ${focusClass}`
 
@@ -120,7 +112,7 @@ export function DashboardShell({ session, children }: { session: DashboardSessio
         <LocaleSwitcher placement="top-start" labelClassName={labelClass} className={alignment} />
         {session.user && <button className={`${actionClass} cursor-pointer disabled:cursor-wait disabled:opacity-50`} type="button" disabled={pending} aria-busy={pending} aria-label={t(pending ? 'Signing out…' : 'Sign out')} title={t('Sign out')} onClick={async () => {
           setPending(true); setError('')
-          try { await signOut(); window.location.assign('/login') } catch { setError('Unable to sign out. Please try again.'); setPending(false) }
+          try { if (!await signOut()) throw new Error('sign-out failed'); window.location.assign('/login') } catch { setError('Unable to sign out. Please try again.'); setPending(false) }
         }}>
           <DashboardIcon name="logout" /><span className={labelClass}>{t(pending ? 'Signing out…' : 'Sign out')}</span>
         </button>}
@@ -170,7 +162,7 @@ export function DashboardShell({ session, children }: { session: DashboardSessio
     <DashboardBreadcrumbs />
     <main className="mx-auto min-w-0 max-w-[1440px] px-4 py-6 [&_h1]:break-words md:px-10 md:py-8">
       {error && <p className="mb-6 text-sm text-accent" role="alert">{t(error)}</p>}
-      {session.configured ? children : <SetupNotice />}
+      {children}
     </main>
   </div>
 }

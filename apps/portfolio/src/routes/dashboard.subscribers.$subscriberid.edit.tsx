@@ -6,8 +6,7 @@ import { focusClass } from '../ui'
 
 export const Route = createFileRoute('/dashboard/subscribers/$subscriberid/edit')({
   staticData: { breadcrumb: 'Edit subscriber' },
-  loader: async ({ context, params }) => {
-    if (!context.dashboard.configured) return null
+  loader: async ({ params }) => {
     if (!/^[1-9][0-9]*$/.test(params.subscriberid)) throw notFound()
     const id = Number(params.subscriberid)
     if (!Number.isSafeInteger(id)) throw notFound()

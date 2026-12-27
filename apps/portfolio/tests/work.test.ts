@@ -1,10 +1,8 @@
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
 import test from 'node:test'
-import { PGlite } from '@electric-sql/pglite'
 import { reorderWorkInput, workId, workIdentity, workInput, workPage, legacyProjectKey } from '../src/work/validation'
 import { seedLegacyIds, seedProjects } from '../src/work/seed'
-import { projectFromRow, type WorkRow } from '../src/work/types'
+import { projectFromRow, workRowFromRecord, type WorkRecord, type WorkRow } from '../src/work/types'
 
 const input = { title: 'New project', description: '', presentation: '', image_url: '/imgs/sc.jpg', image_alt: 'App preview', tags: ['UI Design'], published: false, sort_order: 5 }
 
@@ -47,92 +45,33 @@ test('reorder input requires a bounded page, unique IDs and valid versions', () 
   for (const value of [{ page: -1, projects: [identity] }, { page: 0, projects: [] }, { page: 0, projects: [identity, identity] }, { page: 0, projects: Array(21).fill(identity) }, { page: 0, projects: [{ ...identity, updated_at: 'forged' }] }]) assert.throws(() => reorderWorkInput(value))
 })
 
-test('work migration enforces published-only reads, admin-only writes and stale-write protection', async () => {
-  const db = new PGlite()
-  try {
-    await db.exec(`create role anon; create role authenticated; create schema auth;
-      create table auth.users (id uuid primary key, email text, raw_user_meta_data jsonb, created_at timestamptz default now());
-      create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
-      grant usage on schema auth to authenticated; grant execute on function auth.uid() to authenticated;`)
-    let existingIds: string[] = []
-    for (const migration of ['202611100001_dashboard_accounts.sql', '202611100002_work_projects.sql', '202611100003_work_reordering.sql', '202611100004_work_presentation.sql', '202611100005_work_id_urls.sql']) {
-      if (migration === '202611100005_work_id_urls.sql') existingIds = (await db.query<{ id: string }>('select id from public.work_projects order by id')).rows.map(row => row.id)
-      await db.exec(await readFile(new URL('../supabase/migrations/' + migration, import.meta.url), 'utf8'))
-    }
-    assert.deepEqual((await db.query<{ id: string }>('select id from public.work_projects order by id')).rows.map(row => row.id), existingIds, 'URL migration must not replace existing database IDs')
-    const seeded = await db.query<{ slug: string; title: string }>('select slug,title from public.work_projects order by sort_order')
-    assert.deepEqual(seeded.rows, Object.entries(seedLegacyIds).map(([slug, id]) => ({ slug, title: seedProjects.find(project => project.id === id)!.title })))
-    const admin = '10000000-0000-0000-0000-000000000001', member = '10000000-0000-0000-0000-000000000002'
-    await db.exec(`insert into auth.users (id,email) values ('${admin}','admin@test.dev'),('${member}','member@test.dev'); update public.user_roles set role='admin' where user_id='${admin}'; set role anon;`)
-    assert.equal((await db.query('select * from public.work_projects')).rows.length, 5)
-    await assert.rejects(db.query("insert into public.work_projects (title,image_url,image_alt) values ('Blocked','/imgs/a.jpg','Alt')"), /permission denied/)
-    await db.exec(`reset role; set role authenticated; set request.jwt.claim.sub='${member}'`)
-    await assert.rejects(db.query("insert into public.work_projects (title,image_url,image_alt) values ('Blocked','/imgs/a.jpg','Alt')"), /row-level security/)
-    assert.equal((await db.query("update public.work_projects set title='Forged' where slug='dal' returning id")).rows.length, 0)
-    assert.equal((await db.query("delete from public.work_projects where slug='dal' returning id")).rows.length, 0)
-    await db.exec(`set request.jwt.claim.sub='${admin}'`)
-    const draft = (await db.query<{ id: string; version: string }>("insert into public.work_projects (title,image_url,image_alt,presentation) values ('Draft','/imgs/a.jpg','Alt','# Private presentation') returning id,updated_at::text as version")).rows[0]
-    assert.equal((await db.query<{ presentation: string }>('select presentation from public.work_projects where id=$1', [draft.id])).rows[0].presentation, '# Private presentation')
-    await assert.rejects(db.query('update public.work_projects set presentation=repeat(\'x\',100001) where id=$1', [draft.id]), /presentation_length/)
-    await db.exec(`set request.jwt.claim.sub='${member}'`)
-    assert.equal((await db.query('select presentation from public.work_projects where id=$1', [draft.id])).rows.length, 0)
-    assert.equal((await db.query("update public.work_projects set presentation='forged' where slug='dal' returning id")).rows.length, 0)
-    await db.exec(`set request.jwt.claim.sub='${admin}'`)
-    assert.equal((await db.query('select * from public.work_projects')).rows.length, 6)
-    await assert.rejects(db.query("update public.work_projects set updated_at=now() where id=$1", [draft.id]), /permission denied/)
-    const changed = (await db.query<{ version: string }>("update public.work_projects set title='Changed' where id=$1 and updated_at=$2::timestamptz returning updated_at::text as version", [draft.id, draft.version])).rows[0]
-    assert.notEqual(changed.version, draft.version)
-    assert.equal((await db.query("update public.work_projects set title='Stale' where id=$1 and updated_at=$2::timestamptz returning id", [draft.id, draft.version])).rows.length, 0)
-    await db.exec('reset role; set role anon')
-    assert.equal((await db.query('select * from public.work_projects where id=$1', [draft.id])).rows.length, 0)
-    await db.exec(`reset role; set role authenticated; set request.jwt.claim.sub='${admin}'`)
-    await db.query('update public.work_projects set published=true where id=$1', [draft.id])
-    await db.exec('reset role; set role anon')
-    assert.equal((await db.query<{ presentation: string }>('select presentation from public.work_projects where id=$1', [draft.id])).rows[0].presentation, '# Private presentation')
-    await db.exec(`reset role; set role authenticated; set request.jwt.claim.sub='${admin}'`)
-    await db.query('update public.work_projects set published=false where id=$1', [draft.id])
-    await assert.rejects(db.query("update public.work_projects set slug='changed-alias' where id=$1", [draft.id]), /permission denied/)
-    await assert.rejects(db.query("insert into public.work_projects (slug,title,image_url,image_alt) values ('custom','Blocked alias','/imgs/a.jpg','Alt')"), /permission denied/)
-    const newRow = (await db.query<{ id: string; slug: string | null }>("insert into public.work_projects (title,image_url,image_alt) values ('Same title','/imgs/a.jpg','Alt'),('Same title','/imgs/a.jpg','Alt') returning id,slug")).rows
-    assert.equal(newRow.length, 2)
-    assert.notEqual(newRow[0].id, newRow[1].id)
-    assert.equal(newRow[0].slug, null)
-    assert.equal(newRow[1].slug, null)
-    await db.query('delete from public.work_projects where id=$1 or id=$2', [newRow[0].id, newRow[1].id])
-    await db.exec('reset role; set role anon')
-    assert.equal((await db.query('select * from public.work_projects where id=$1', [draft.id])).rows.length, 0)
-    await db.exec(`reset role; set role authenticated; set request.jwt.claim.sub='${admin}'`)
-    assert.equal((await db.query('delete from public.work_projects where id=$1 returning id', [draft.id])).rows.length, 1)
+test('workRowFromRecord maps D1 records and parses JSON tags defensively', () => {
+  const record: WorkRecord = {
+    id: '30000000-0000-0000-0000-000000000001', slug: 'old-alias', title: 'Project', description: 'Desc',
+    presentation: '# Case study', imageUrl: '/imgs/sc.jpg', imageAlt: 'App preview',
+    tags: '["UI Design","Mobile App"]', published: true, sortOrder: 2,
+    createdAt: '2026-11-11T12:32:40.000Z', updatedAt: '2026-11-12T12:32:40.000Z',
+  }
+  const row = workRowFromRecord(record)
+  assert.deepEqual(row, {
+    id: record.id, slug: 'old-alias', title: 'Project', description: 'Desc', presentation: '# Case study',
+    image_url: '/imgs/sc.jpg', image_alt: 'App preview', tags: ['UI Design', 'Mobile App'], published: true,
+    sort_order: 2, created_at: record.createdAt, updated_at: record.updatedAt,
+  })
+  assert.deepEqual(projectFromRow(row), {
+    id: record.id, title: 'Project', description: 'Desc', presentation: '# Case study',
+    image: '/imgs/sc.jpg', alt: 'App preview', tags: ['UI Design', 'Mobile App'],
+  })
+  // Malformed or non-array JSON tags degrade to an empty list, never a crash.
+  for (const tags of ['not json', '{"tag":"UI"}', '"UI Design"', '42', '']) {
+    assert.deepEqual(workRowFromRecord({ ...record, tags }).tags, [], tags)
+  }
+  assert.deepEqual(workRowFromRecord({ ...record, tags: '["UI",42,null,"UX"]' }).tags, ['UI', 'UX'])
+  assert.equal(workRowFromRecord({ ...record, slug: null, published: false }).slug, null)
+  assert.equal(workRowFromRecord({ ...record, slug: null, published: false }).published, false)
+})
 
-    // Add enough projects to verify a full page and a partial second page.
-    await db.query("insert into public.work_projects (title,image_url,image_alt,sort_order) select 'Extra '||n, '/imgs/a.jpg', 'Alt', n*10 from generate_series(6,26) as n")
-    type Ordered = { id: string; version: string; sort_order: number }
-    const snapshot = async () => (await db.query<Ordered>('select id,updated_at::text as version,sort_order from public.work_projects order by sort_order,created_at,id')).rows
-    const before = await snapshot()
-    const desired = before.slice(0, 20).reverse()
-    const args = (projects: Ordered[]) => [
-      '{' + projects.map(project => JSON.stringify(project.id)).join(',') + '}',
-      '{' + projects.map(project => JSON.stringify(project.version)).join(',') + '}',
-    ]
-    const rpc = 'select public.reorder_work_projects($1, $2::uuid[], $3::timestamptz[])'
-    await db.exec('reset role; set role anon')
-    await assert.rejects(db.query(rpc, [0, ...args(desired)]), /permission denied/)
-    await db.exec(`reset role; set role authenticated; set request.jwt.claim.sub='${member}'`)
-    await assert.rejects(db.query(rpc, [0, ...args(desired)]), /Administrator access/)
-    await db.exec(`set request.jwt.claim.sub='${admin}'`)
-    await db.query(rpc, [0, ...args(desired)])
-    const firstOrder = await snapshot()
-    assert.deepEqual(firstOrder.map(project => project.id), [...desired, ...before.slice(20)].map(project => project.id), 'other pages must retain their relative order')
-    assert.deepEqual(firstOrder.map(project => project.sort_order), firstOrder.map((_, index) => index))
-    await assert.rejects(db.query(rpc, [0, ...args(desired)]), /Project list changed/)
-    await assert.rejects(db.query(rpc, [0, ...args(firstOrder.slice(0, 19))]), /Project list changed/)
-    await assert.rejects(db.query(rpc, [1, ...args(firstOrder.slice(0, 20))]), /Project list changed/)
-    await assert.rejects(db.query(rpc, [0, ...args(Array(20).fill(firstOrder[0]))]), /Invalid project order/)
-    assert.deepEqual(await snapshot(), firstOrder, 'failed reorders must not partially update any rows')
-    const lastPage = firstOrder.slice(20).reverse()
-    await db.query(rpc, [1, ...args(lastPage)])
-    assert.deepEqual((await snapshot()).map(project => project.id), [...firstOrder.slice(0, 20), ...lastPage].map(project => project.id))
-    await db.exec('reset role; set role anon')
-    assert.equal((await db.query('select * from public.work_projects')).rows.length, 5, 'reordering must not publish drafts')
-  } finally { await db.close() }
+test('seed legacy aliases point at the seed project IDs', () => {
+  assert.deepEqual(Object.keys(seedLegacyIds).sort(), ['couponz-souq', 'dal', 'shipin', 'tia-jewelry', 'tracker-3arbya'])
+  for (const id of Object.values(seedLegacyIds)) assert.ok(seedProjects.some(project => project.id === id))
 })

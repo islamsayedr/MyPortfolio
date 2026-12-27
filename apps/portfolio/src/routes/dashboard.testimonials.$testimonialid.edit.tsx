@@ -7,8 +7,7 @@ import { focusClass } from '../ui'
 
 export const Route = createFileRoute('/dashboard/testimonials/$testimonialid/edit')({
   staticData: { breadcrumb: 'Edit testimonial' },
-  loader: async ({ context, params }) => {
-    if (!context.dashboard.configured) return null
+  loader: async ({ params }) => {
     const input = { id: params.testimonialid }
     try { testimonialId(input) } catch { throw notFound() }
     const row = await getAdminTestimonial({ data: input })

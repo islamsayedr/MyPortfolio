@@ -6,8 +6,7 @@ import { aboutId } from '../about/validation'
 
 export const Route = createFileRoute('/dashboard/about/skills/$skillid/edit')({
   staticData: { breadcrumb: 'Edit skill' },
-  loader: async ({ context, params }) => {
-    if (!context.dashboard.configured) return null
+  loader: async ({ params }) => {
     const input = { id: params.skillid }
     try { aboutId(input) } catch { throw notFound() }
     const row = await getAboutSkill({ data: input })

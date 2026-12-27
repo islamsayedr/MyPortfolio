@@ -27,7 +27,7 @@ function AccountPage() {
     }}>
       <label className="block text-sm font-medium">{t('Display name')}<input key={user.displayName} className={`${fieldClass} mt-2`} name="displayName" autoComplete="name" defaultValue={user.displayName} maxLength={120} required disabled={pending} /></label>
       <div><p className="mb-2 text-sm font-medium">{t('Email')}</p><p className="break-all text-sm text-muted" dir="ltr">{user.email}</p></div>
-      <div><p className="mb-2 text-sm font-medium">{t('Account role')}</p><p className="text-sm text-muted">{t(user.role === 'admin' ? 'Administrator' : 'Member')}</p></div>
+      <div><p className="mb-2 text-sm font-medium">{t('Account role')}</p><p className="text-sm text-muted">{t('Administrator')}</p></div>
       {error && <p className="text-sm text-accent" role="alert">{t(error)}</p>}
       {status && <p className="text-sm text-muted" role="status">{t(status)}</p>}
       <button className={`${primaryButtonClass} disabled:opacity-50`} type="submit" disabled={pending}>{t(pending ? 'Saving…' : 'Save changes')}</button>

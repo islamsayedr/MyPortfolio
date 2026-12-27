@@ -1,27 +1,30 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
-import { getUserCount } from '../auth/actions.functions'
+import { getDashboardCounts } from '../auth/actions.functions'
 import { useLocale } from '../localization'
 import { focusClass } from '../ui'
 
 export const Route = createFileRoute('/dashboard/')({
   staticData: { breadcrumb: 'Overview' },
-  loader: ({ context }) => context.dashboard.configured && context.dashboard.user?.role === 'admin' ? getUserCount() : null,
+  loader: () => getDashboardCounts(),
   component: OverviewPage,
 })
 
 function OverviewPage() {
-  const { dashboard } = Route.useRouteContext()
-  const count = Route.useLoaderData()
+  const counts = Route.useLoaderData()
   const { t, number } = useLocale()
-  if (!dashboard.user) return null
+  const cards = [
+    { to: '/dashboard/work', search: { page: 0 }, label: 'Work', count: counts.work, description: 'Manage portfolio projects.' },
+    { to: '/dashboard/testimonials', search: { page: 0 }, label: 'Testimonials', count: counts.testimonials, description: 'Manage published reviews.' },
+    { to: '/dashboard/subscribers', search: { page: 0, q: '' }, label: 'Subscribers', count: counts.subscribers, description: 'Manage newsletter subscribers.' },
+  ] as const
   return <section>
     <h1 className="sr-only">{t('Overview')}</h1>
-    {dashboard.user.role === 'admin' && <Link to="/dashboard/users" search={{ page: 0 }} className={`block max-w-md border border-ink/10 bg-white p-6 hover:border-accent/40 ${focusClass}`}>
-      <h2 className="mb-3 font-display text-2xl font-bold">{t('Users')}</h2>
-      {count !== null
-        ? <p className="mb-3 text-3xl font-medium text-accent" aria-label={t('{count} registered accounts', { count: number(count) })}>{number(count)}</p>
-        : <p className="mb-3 text-sm text-muted" role="status">{t('Unable to load user count.')}</p>}
-      <p className="text-sm text-muted">{t('Manage member and administrator access.')}</p>
-    </Link>}
+    <div className="grid gap-4 md:grid-cols-3">
+      {cards.map(card => <Link key={card.to} to={card.to} search={card.search} className={`block border border-ink/10 bg-white p-6 hover:border-accent/40 ${focusClass}`}>
+        <h2 className="mb-3 font-display text-2xl font-bold">{t(card.label)}</h2>
+        <p className="mb-3 text-3xl font-medium text-accent">{number(card.count)}</p>
+        <p className="text-sm text-muted">{t(card.description)}</p>
+      </Link>)}
+    </div>
   </section>
 }

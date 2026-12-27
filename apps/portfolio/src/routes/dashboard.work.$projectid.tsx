@@ -5,9 +5,8 @@ import { WorkProjectError, WorkProjectNotFound } from '../work/admin-notices'
 
 export const Route = createFileRoute('/dashboard/work/$projectid')({
   staticData: { breadcrumb: 'Project', breadcrumbProject: true },
-  loader: async ({ context, params }) => {
+  loader: async ({ params }) => {
     try { workId(params.projectid) } catch { throw notFound() }
-    if (!context.dashboard.configured) return null
     const project = await getAdminProject({ data: params.projectid })
     if (!project) throw notFound()
     return project

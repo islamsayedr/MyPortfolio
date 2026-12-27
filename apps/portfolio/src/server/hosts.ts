@@ -24,11 +24,15 @@ export function getSites(bindings: SiteBindings, requestUrl: string): Sites {
 
 export function isDashboardPath(path: string) {
   const normalized = path.replace(/\/+$/, '').toLowerCase()
-  return normalized === '/dashboard' || normalized.startsWith('/dashboard/') || normalized === '/login' || normalized === '/auth/callback'
+  return normalized === '/dashboard' || normalized.startsWith('/dashboard/') || normalized === '/login' || normalized === '/api/auth' || normalized.startsWith('/api/auth/')
 }
 
 export function isDashboardOrigin(requestUrl: string, sites: Sites) {
-  return new URL(requestUrl).origin === sites.publicUrl.origin
+  const url = new URL(requestUrl)
+  // Local development always runs on its own origin, even when the
+  // production PUBLIC_SITE_URL var is present in wrangler config.
+  if (localHosts.has(url.hostname)) return true
+  return url.origin === sites.publicUrl.origin
 }
 
 export function hostResponse(request: Request, bindings: SiteBindings): Response | null {
@@ -40,6 +44,7 @@ export function hostResponse(request: Request, bindings: SiteBindings): Response
   // Without an explicit canonical origin, serve public and protected routes on
   // the current host (including localhost and Workers preview deployments).
   if (!bindings.PUBLIC_SITE_URL) return null
+  if (sites.local) return null
 
   const publicHost = sites.publicUrl.hostname.replace(/^www\./, '')
   const allowedOrigins = new Set([
@@ -50,8 +55,7 @@ export function hostResponse(request: Request, bindings: SiteBindings): Response
   const headers = { 'Cache-Control': 'private, no-store' }
   if (!allowedOrigins.has(url.origin)) return new Response('Unknown host.', { status: 421, headers })
 
-  // Keep authentication on the canonical main origin so host-only cookies and
-  // PKCE verification are consistent whether visitors arrive via apex or www.
+  // Keep authentication on the canonical main origin so host-only cookies are consistent whether visitors arrive via apex or www.
   if (isDashboardPath(url.pathname) && !isDashboardOrigin(request.url, sites)) {
     return new Response(null, { status: 302, headers: { ...headers, Location: new URL(url.pathname + url.search, sites.publicUrl).href } })
   }

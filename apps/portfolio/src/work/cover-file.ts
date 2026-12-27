@@ -1,4 +1,3 @@
-export const COVER_BUCKET = 'work-covers'
 export const COVER_MAX_BYTES = 5 * 1024 * 1024
 export const COVER_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp'] as const
 export const COVER_ACCEPT = COVER_MIME_TYPES.join(',')

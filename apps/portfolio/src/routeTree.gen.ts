@@ -16,16 +16,16 @@ import { Route as ForDesignersRouteImport } from './routes/for-designers'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as ReviewsRouteImport } from './routes/reviews'
 import { Route as WorkRouteImport } from './routes/work'
-import { Route as AuthCallbackRouteImport } from './routes/auth.callback'
+import { Route as CoversSplatRouteImport } from './routes/covers/$'
 import { Route as DashboardIndexRouteImport } from './routes/dashboard.index'
 import { Route as DashboardAboutRouteImport } from './routes/dashboard.about'
 import { Route as DashboardAccountRouteImport } from './routes/dashboard.account'
 import { Route as DashboardSubscribersRouteImport } from './routes/dashboard.subscribers'
 import { Route as DashboardTestimonialsRouteImport } from './routes/dashboard.testimonials'
-import { Route as DashboardUsersRouteImport } from './routes/dashboard.users'
 import { Route as DashboardWorkRouteImport } from './routes/dashboard.work'
 import { Route as WorkIndexRouteImport } from './routes/work.index'
 import { Route as WorkProjectidRouteImport } from './routes/work.$projectid'
+import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 import { Route as DashboardAboutIndexRouteImport } from './routes/dashboard.about.index'
 import { Route as DashboardAboutBriefRouteImport } from './routes/dashboard.about.brief'
 import { Route as DashboardAboutHistoryRouteImport } from './routes/dashboard.about.history'
@@ -83,9 +83,9 @@ const WorkRoute = WorkRouteImport.update({
   path: '/work',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AuthCallbackRoute = AuthCallbackRouteImport.update({
-  id: '/auth/callback',
-  path: '/auth/callback',
+const CoversSplatRoute = CoversSplatRouteImport.update({
+  id: '/covers/$',
+  path: '/covers/$',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DashboardIndexRoute = DashboardIndexRouteImport.update({
@@ -113,11 +113,6 @@ const DashboardTestimonialsRoute = DashboardTestimonialsRouteImport.update({
   path: '/testimonials',
   getParentRoute: () => DashboardRoute,
 } as any)
-const DashboardUsersRoute = DashboardUsersRouteImport.update({
-  id: '/users',
-  path: '/users',
-  getParentRoute: () => DashboardRoute,
-} as any)
 const DashboardWorkRoute = DashboardWorkRouteImport.update({
   id: '/work',
   path: '/work',
@@ -132,6 +127,11 @@ const WorkProjectidRoute = WorkProjectidRouteImport.update({
   id: '/$projectid',
   path: '/$projectid',
   getParentRoute: () => WorkRoute,
+} as any)
+const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
+  id: '/api/auth/$',
+  path: '/api/auth/$',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const DashboardAboutIndexRoute = DashboardAboutIndexRouteImport.update({
   id: '/',
@@ -259,16 +259,16 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/reviews': typeof ReviewsRoute
   '/work': typeof WorkRouteWithChildren
-  '/auth/callback': typeof AuthCallbackRoute
+  '/covers/$': typeof CoversSplatRoute
   '/dashboard/about': typeof DashboardAboutRouteWithChildren
   '/dashboard/account': typeof DashboardAccountRoute
   '/dashboard/subscribers': typeof DashboardSubscribersRouteWithChildren
   '/dashboard/testimonials': typeof DashboardTestimonialsRouteWithChildren
-  '/dashboard/users': typeof DashboardUsersRoute
   '/dashboard/work': typeof DashboardWorkRouteWithChildren
   '/work/$projectid': typeof WorkProjectidRoute
   '/dashboard/': typeof DashboardIndexRoute
   '/work/': typeof WorkIndexRoute
+  '/api/auth/$': typeof ApiAuthSplatRoute
   '/dashboard/about/brief': typeof DashboardAboutBriefRoute
   '/dashboard/about/history': typeof DashboardAboutHistoryRouteWithChildren
   '/dashboard/about/skills': typeof DashboardAboutSkillsRouteWithChildren
@@ -297,12 +297,12 @@ export interface FileRoutesByTo {
   '/for-designers': typeof ForDesignersRoute
   '/login': typeof LoginRoute
   '/reviews': typeof ReviewsRoute
-  '/auth/callback': typeof AuthCallbackRoute
+  '/covers/$': typeof CoversSplatRoute
   '/dashboard/account': typeof DashboardAccountRoute
-  '/dashboard/users': typeof DashboardUsersRoute
   '/work/$projectid': typeof WorkProjectidRoute
   '/dashboard': typeof DashboardIndexRoute
   '/work': typeof WorkIndexRoute
+  '/api/auth/$': typeof ApiAuthSplatRoute
   '/dashboard/about/brief': typeof DashboardAboutBriefRoute
   '/dashboard/subscribers/new': typeof DashboardSubscribersNewRoute
   '/dashboard/testimonials/new': typeof DashboardTestimonialsNewRoute
@@ -331,16 +331,16 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/reviews': typeof ReviewsRoute
   '/work': typeof WorkRouteWithChildren
-  '/auth/callback': typeof AuthCallbackRoute
+  '/covers/$': typeof CoversSplatRoute
   '/dashboard/about': typeof DashboardAboutRouteWithChildren
   '/dashboard/account': typeof DashboardAccountRoute
   '/dashboard/subscribers': typeof DashboardSubscribersRouteWithChildren
   '/dashboard/testimonials': typeof DashboardTestimonialsRouteWithChildren
-  '/dashboard/users': typeof DashboardUsersRoute
   '/dashboard/work': typeof DashboardWorkRouteWithChildren
   '/work/$projectid': typeof WorkProjectidRoute
   '/dashboard/': typeof DashboardIndexRoute
   '/work/': typeof WorkIndexRoute
+  '/api/auth/$': typeof ApiAuthSplatRoute
   '/dashboard/about/brief': typeof DashboardAboutBriefRoute
   '/dashboard/about/history': typeof DashboardAboutHistoryRouteWithChildren
   '/dashboard/about/skills': typeof DashboardAboutSkillsRouteWithChildren
@@ -373,16 +373,16 @@ export interface FileRouteTypes {
     | '/login'
     | '/reviews'
     | '/work'
-    | '/auth/callback'
+    | '/covers/$'
     | '/dashboard/about'
     | '/dashboard/account'
     | '/dashboard/subscribers'
     | '/dashboard/testimonials'
-    | '/dashboard/users'
     | '/dashboard/work'
     | '/work/$projectid'
     | '/dashboard/'
     | '/work/'
+    | '/api/auth/$'
     | '/dashboard/about/brief'
     | '/dashboard/about/history'
     | '/dashboard/about/skills'
@@ -411,12 +411,12 @@ export interface FileRouteTypes {
     | '/for-designers'
     | '/login'
     | '/reviews'
-    | '/auth/callback'
+    | '/covers/$'
     | '/dashboard/account'
-    | '/dashboard/users'
     | '/work/$projectid'
     | '/dashboard'
     | '/work'
+    | '/api/auth/$'
     | '/dashboard/about/brief'
     | '/dashboard/subscribers/new'
     | '/dashboard/testimonials/new'
@@ -444,16 +444,16 @@ export interface FileRouteTypes {
     | '/login'
     | '/reviews'
     | '/work'
-    | '/auth/callback'
+    | '/covers/$'
     | '/dashboard/about'
     | '/dashboard/account'
     | '/dashboard/subscribers'
     | '/dashboard/testimonials'
-    | '/dashboard/users'
     | '/dashboard/work'
     | '/work/$projectid'
     | '/dashboard/'
     | '/work/'
+    | '/api/auth/$'
     | '/dashboard/about/brief'
     | '/dashboard/about/history'
     | '/dashboard/about/skills'
@@ -485,7 +485,8 @@ export interface RootRouteChildren {
   LoginRoute: typeof LoginRoute
   ReviewsRoute: typeof ReviewsRoute
   WorkRoute: typeof WorkRouteWithChildren
-  AuthCallbackRoute: typeof AuthCallbackRoute
+  CoversSplatRoute: typeof CoversSplatRoute
+  ApiAuthSplatRoute: typeof ApiAuthSplatRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -539,11 +540,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WorkRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/auth/callback': {
-      id: '/auth/callback'
-      path: '/auth/callback'
-      fullPath: '/auth/callback'
-      preLoaderRoute: typeof AuthCallbackRouteImport
+    '/covers/$': {
+      id: '/covers/$'
+      path: '/covers/$'
+      fullPath: '/covers/$'
+      preLoaderRoute: typeof CoversSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/dashboard/': {
@@ -581,13 +582,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardTestimonialsRouteImport
       parentRoute: typeof DashboardRoute
     }
-    '/dashboard/users': {
-      id: '/dashboard/users'
-      path: '/users'
-      fullPath: '/dashboard/users'
-      preLoaderRoute: typeof DashboardUsersRouteImport
-      parentRoute: typeof DashboardRoute
-    }
     '/dashboard/work': {
       id: '/dashboard/work'
       path: '/work'
@@ -608,6 +602,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/work/$projectid'
       preLoaderRoute: typeof WorkProjectidRouteImport
       parentRoute: typeof WorkRoute
+    }
+    '/api/auth/$': {
+      id: '/api/auth/$'
+      path: '/api/auth/$'
+      fullPath: '/api/auth/$'
+      preLoaderRoute: typeof ApiAuthSplatRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/dashboard/about/': {
       id: '/dashboard/about/'
@@ -881,7 +882,6 @@ interface DashboardRouteChildren {
   DashboardAccountRoute: typeof DashboardAccountRoute
   DashboardSubscribersRoute: typeof DashboardSubscribersRouteWithChildren
   DashboardTestimonialsRoute: typeof DashboardTestimonialsRouteWithChildren
-  DashboardUsersRoute: typeof DashboardUsersRoute
   DashboardWorkRoute: typeof DashboardWorkRouteWithChildren
   DashboardIndexRoute: typeof DashboardIndexRoute
 }
@@ -891,7 +891,6 @@ const DashboardRouteChildren: DashboardRouteChildren = {
   DashboardAccountRoute: DashboardAccountRoute,
   DashboardSubscribersRoute: DashboardSubscribersRouteWithChildren,
   DashboardTestimonialsRoute: DashboardTestimonialsRouteWithChildren,
-  DashboardUsersRoute: DashboardUsersRoute,
   DashboardWorkRoute: DashboardWorkRouteWithChildren,
   DashboardIndexRoute: DashboardIndexRoute,
 }
@@ -920,7 +919,8 @@ const rootRouteChildren: RootRouteChildren = {
   LoginRoute: LoginRoute,
   ReviewsRoute: ReviewsRoute,
   WorkRoute: WorkRouteWithChildren,
-  AuthCallbackRoute: AuthCallbackRoute,
+  CoversSplatRoute: CoversSplatRoute,
+  ApiAuthSplatRoute: ApiAuthSplatRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

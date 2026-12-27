@@ -1,11 +1,31 @@
 {
-  "$schema": "../../node_modules/wrangler/config-schema.json",
-  "name": "islam-sayed-portfolio",
-  "main": "src/worker.ts",
-  "compatibility_date": "2026-11-08",
-  "compatibility_flags": ["nodejs_compat"],
-  "workers_dev": true,
-  "observability": {
-    "enabled": true
-  }
+    "$schema": "../../node_modules/wrangler/config-schema.json",
+    "compatibility_date": "2026-11-08",
+    "compatibility_flags": [
+        "nodejs_compat"
+    ],
+    "d1_databases": [
+        {
+            "binding": "DB",
+            "database_id": "817cfb71-7b98-4de0-a152-affc4b0048ca",
+            "database_name": "xlancer-db",
+            "migrations_dir": "migrations"
+        }
+    ],
+    "main": "src/worker.ts",
+    "name": "xlancer",
+    "observability": {
+        "enabled": true
+    },
+    "r2_buckets": [
+        {
+            "binding": "COVERS",
+            "bucket_name": "xlancer-covers"
+        }
+    ],
+    "vars": {
+        "ADMIN_EMAIL": "islamsayedr@gmail.com",
+        "PUBLIC_SITE_URL": "https://xlancer.dev"
+    },
+    "workers_dev": true
 }

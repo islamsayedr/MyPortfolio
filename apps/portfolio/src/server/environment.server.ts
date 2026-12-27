@@ -1,10 +1,26 @@
 import { env } from 'cloudflare:workers'
 import { getRequest, setResponseHeader } from '@tanstack/react-start/server'
+import type { drizzle } from 'drizzle-orm/d1'
 import { getSites, isDashboardOrigin, type SiteBindings } from './hosts'
 
+export type D1Binding = Parameters<typeof drizzle>[0]
+
+// Minimal R2 bucket surface this app uses (avoids a workers-types dependency).
+export type CoversBucket = {
+  put: (key: string, value: ArrayBuffer, options?: { httpMetadata?: { contentType?: string; cacheControl?: string } }) => Promise<unknown>
+  get: (key: string) => Promise<{
+    body: ReadableStream
+    httpEtag?: string
+    writeHttpMetadata: (headers: Headers) => void
+  } | null>
+}
+
 export type AppBindings = SiteBindings & {
-  SUPABASE_URL?: string
-  SUPABASE_PUBLISHABLE_KEY?: string
+  DB: D1Binding
+  COVERS: CoversBucket
+  ADMIN_EMAIL?: string
+  BETTER_AUTH_SECRET?: string
+  BETTER_AUTH_URL?: string
 }
 
 export function getBindings(): AppBindings {

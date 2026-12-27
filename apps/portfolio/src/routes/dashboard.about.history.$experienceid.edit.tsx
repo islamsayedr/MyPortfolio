@@ -6,8 +6,7 @@ import { aboutId } from '../about/validation'
 
 export const Route = createFileRoute('/dashboard/about/history/$experienceid/edit')({
   staticData: { breadcrumb: 'Edit work history entry' },
-  loader: async ({ context, params }) => {
-    if (!context.dashboard.configured) return null
+  loader: async ({ params }) => {
     const input = { id: params.experienceid }
     try { aboutId(input) } catch { throw notFound() }
     const row = await getAboutExperience({ data: input })

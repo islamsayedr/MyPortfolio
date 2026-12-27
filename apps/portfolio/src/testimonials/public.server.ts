@@ -1,15 +1,27 @@
-import { createClient } from '@supabase/supabase-js'
-import { getBindings } from '../server/environment.server'
-import type { Database } from '../auth/database'
-import { fetchPublishedTestimonials, testimonialSeedPage } from './content'
+import { and, asc, count, eq } from 'drizzle-orm'
+import { getDb } from '../db/index.server'
+import { testimonials } from '../db/schema'
+import type { PublicTestimonialPage } from './types'
 
-// Never forward an administrator's session to public pages: only published
-// testimonials may be visible, even when browsing while signed in.
-export async function readTestimonials(page = 0, pageSize = 20) {
-  const { SUPABASE_URL: url, SUPABASE_PUBLISHABLE_KEY: key } = getBindings()
-  if (!url || !key) return testimonialSeedPage(page, pageSize)
+// Only published testimonials are visible, even when browsing signed in.
+export async function readTestimonials(page = 0, pageSize = 20): Promise<PublicTestimonialPage> {
   try {
-    const client = createClient<Database>(url, key, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } })
-    return await fetchPublishedTestimonials(client, page, pageSize)
-  } catch { return { testimonials: [], total: 0, page, pageSize, unavailable: true } }
+    const db = getDb()
+    const [rows, totals] = await Promise.all([
+      db.select({
+        id: testimonials.id,
+        comment: testimonials.comment,
+        reviewer_name: testimonials.reviewerName,
+        reviewer_title: testimonials.reviewerTitle,
+        country: testimonials.country,
+      }).from(testimonials)
+        .where(eq(testimonials.published, true))
+        .orderBy(asc(testimonials.sortOrder), asc(testimonials.createdAt), asc(testimonials.id))
+        .limit(pageSize).offset(page * pageSize),
+      db.select({ value: count() }).from(testimonials).where(and(eq(testimonials.published, true))),
+    ])
+    return { testimonials: rows, total: totals[0]?.value ?? 0, page, pageSize, unavailable: false }
+  } catch {
+    return { testimonials: [], total: 0, page, pageSize, unavailable: true }
+  }
 }

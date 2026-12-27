@@ -3,7 +3,6 @@ import { SortableContext, arrayMove, sortableKeyboardCoordinates, verticalListSo
 import { createFileRoute, Link, useRouter } from '@tanstack/react-router'
 import { useEffect, useState } from 'react'
 import { deleteWork, getAdminWork, reorderWork } from '../work/actions.functions'
-import { WorkSetupNotice } from '../work/admin-notices'
 import { SortableWorkCard } from '../work/sortable-card'
 import type { WorkListRow } from '../work/types'
 import { useLocale } from '../localization'
@@ -15,7 +14,7 @@ export const Route = createFileRoute('/dashboard/work/')({
     return { page: Number.isInteger(page) && page >= 0 && page <= 10000 ? page : 0 }
   },
   loaderDeps: ({ search }) => ({ page: search.page }),
-  loader: ({ context, deps }) => context.dashboard.configured ? getAdminWork({ data: { page: deps.page } }) : null,
+  loader: ({ deps }) => getAdminWork({ data: { page: deps.page } }),
   component: WorkAdminPage,
 })
 
@@ -63,7 +62,7 @@ function WorkAdminPage() {
       setStatus('Project order saved.')
     } catch (cause) {
       setStatus('')
-      setError(cause instanceof Error ? cause.message : 'Unable to save project order. Apply the reorder migration and try again.')
+      setError(cause instanceof Error ? cause.message : 'Unable to save project order. Please try again.')
       setOptimistic(null)
     } finally { setPending(null) }
   }
@@ -72,7 +71,7 @@ function WorkAdminPage() {
     <Link className={`fixed end-6 bottom-[calc(1.5rem_+_env(safe-area-inset-bottom,0px))] z-[5] grid size-14 place-items-center bg-accent text-white shadow-lg transition-colors hover:bg-accent/90 disabled:opacity-50 motion-reduce:transition-none ${focusClass}`} to="/dashboard/work/new" disabled={locked} aria-label={t('New project')} title={t('New project')}>
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="square" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
     </Link>
-    {result.failed ? <WorkSetupNotice setupRequired={result.setupRequired} /> : <>
+    {result.failed ? <div className="border border-accent/20 bg-white p-6" role="alert"><p>{t('Unable to load projects. Please try again.')}</p></div> : <>
       {error && <p className="mb-4 text-sm text-accent" role="alert">{t(error)}</p>}
       {status && <p className="mb-4 text-sm text-muted" role="status">{t(status)}</p>}
       <h1 className="sr-only">{t('Projects')}</h1>

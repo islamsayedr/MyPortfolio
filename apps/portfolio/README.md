@@ -24,57 +24,82 @@ Routes:
 - `/about` — about and skills
 - `/for-designers` — coming soon page
 
-Dashboard routes share the main domain: `/login`, `/dashboard`, `/dashboard/account`, and admin-only `/dashboard/users`, `/dashboard/about` (brief, skills, and work history), `/dashboard/subscribers`, `/dashboard/testimonials` (comments, names, titles, countries, and publication), and `/dashboard/work` (portfolio CRUD, drafts, publishing, and display order). No dashboard subdomain is required. See [Dashboard setup](docs/dashboard.md) for Supabase migration, credentials, role security, and callback configuration.
+Dashboard routes share the main domain: `/login`, `/dashboard`, `/dashboard/account`, and the single-admin `/dashboard/about` (brief, skills, and work history), `/dashboard/subscribers`, `/dashboard/testimonials` (comments, names, titles, countries, and publication), and `/dashboard/work` (portfolio CRUD, drafts, publishing, and display order). No dashboard subdomain is required. See [Dashboard setup](docs/dashboard.md) for the Cloudflare D1/Better Auth setup and admin seeding.
 
 Build with `npm run build`, check TypeScript with `npm run typecheck`, and preview with `npm run start`.
 
-## Cloudflare Workers deployment
+## Cloudflare deployment (Worker + D1 + R2)
 
-This project uses the same Workers setup pattern as `altajer-dash`: the Cloudflare Vite plugin builds the `ssr` environment, `src/worker.ts` serves TanStack Start, and `wrangler.jsonc` configures the Worker. It does not reuse that project's domain, account, or bindings.
+Everything runs on Cloudflare, like the other projects: the `xlancer`
+Worker (TanStack Start SSR via the Cloudflare Vite plugin), D1 database
+`xlancer-db` (binding `DB`, content + Better Auth tables), and R2 bucket
+`xlancer-covers` (binding `COVERS`, work cover uploads served from
+`/covers/...` on the site's own origin). There is no Supabase anymore.
 
-Use Node.js **22.20.0**, pinned in the root `.node-version` (minimum 22.12.0). Set `NODE_VERSION=22.20.0` in the Cloudflare build environment if an older version is configured there.
+Use Node.js **22.20.0**, pinned in the root `.node-version` (minimum 22.12.0).
 
-### Deploy from your machine
+### Local development
 
 ```bash
-npx wrangler login
-npm run deploy
+cp .dev.vars.example .dev.vars   # set BETTER_AUTH_SECRET
+npm run db:migrate:local         # create + seed local D1
+ADMIN_PASSWORD='choose-a-local-password' npm run seed:admin
+npm run dev
 ```
 
-This builds and deploys the `islam-sayed-portfolio` Worker with SSR and static assets to your account's `workers.dev` subdomain. No account ID or custom domain is hard-coded. Add your own custom domain in the Worker settings after verifying the deployment.
+### Database migrations
 
-### Deploy from Git with Workers Builds
+SQL migrations live in `migrations/` and are applied with Wrangler
+(`npm run db:migrate:local` / `npm run db:migrate:remote`). The seed
+migration is idempotent. Production D1 was already migrated and seeded
+when this conversion landed; future migrations must be applied to the
+remote database before deploying code that needs them.
 
-The previous Cloudflare Pages project cannot deploy this Workers SSR output as a static site. Create a **Worker** connected to this repository, using:
+### Deploy
 
-- Worker name: `islam-sayed-portfolio` (must match `wrangler.jsonc`).
-- Root directory: repository root.
+Workers Builds (GitHub auto-deploy) settings:
+
+- Worker name: `xlancer` (must match `wrangler.jsonc`).
+- Root directory: repository root (so npm installs the workspace lockfile).
 - Build command: `npm run build --workspace=apps/portfolio`.
 - Deploy command: `npm exec --workspace=apps/portfolio -- wrangler deploy`.
 - Build variable: `NODE_VERSION=22.20.0`.
 
-Keep the existing Pages site until the Worker is verified, then move the custom domain if needed. Do not deploy only `dist/client`; the SSR Worker is required. Vite generates the deploy configuration in `dist/server/wrangler.json`, and Wrangler finds it automatically.
+Or manually: `npx wrangler login && npm run deploy`.
+
+Before the first production deploy of this stack, set the auth secret and
+create the admin account (see [Dashboard setup](docs/dashboard.md)):
+
+```bash
+npx wrangler secret put BETTER_AUTH_SECRET
+ADMIN_PASSWORD='...' npm run seed:admin -- --remote
+```
+
+`PUBLIC_SITE_URL` and `ADMIN_EMAIL` are plain vars in `wrangler.jsonc`.
+Do not deploy only `dist/client`; the SSR Worker is required. Vite
+generates the deploy configuration in `dist/server/wrangler.json`, and
+Wrangler finds it automatically.
 
 ### Local verification
 
 ```bash
 npm run typecheck
+npm test
 npm run preview         # Build and serve using local Wrangler/Workers runtime
 npm run deploy:dry-run  # Build and validate deployment without publishing
-npm run cf-typegen     # Generate binding types when needed
 ```
 
-`npm run dev` also uses the Workers runtime through the Cloudflare Vite plugin. Cloudflare local state, generated types, and `.dev.vars` secrets are ignored by Git.
+`npm run dev` also uses the Workers runtime through the Cloudflare Vite plugin. Cloudflare local state and `.dev.vars` secrets are ignored by Git.
 
 ## Newsletter subscriptions
 
-The footer saves normalized, unique emails to `public.subscribers` using the existing `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` bindings. No additional secret key is needed.
+The footer saves normalized, unique emails to the `subscribers` table in
+D1. Repeated submissions show the same success message without changing
+the original subscription. The admin can search, add, edit, and delete
+subscriptions at `/dashboard/subscribers`; every dashboard server
+function requires the single admin session.
 
-Apply `supabase/migrations/20261115000526_newsletter_subscriberst.sql`, followed by `supabase/migrations/20261115000825_rename_newsletter_subscribers.sql`, to the portfolio's Supabase project before using the form. Both migrations were applied to the connected hosted project through Supabase MCP. The second migration corrects the table name without losing data. Anonymous inserts, duplicate handling, and access restrictions were verified against the live database/API.
-
-Visitors can insert only the email column; subscription timestamps are generated by the database. Repeated footer submissions show the same success message without changing the original subscription. Administrators can search, add, edit, and delete subscriptions at `/dashboard/subscribers` after applying `supabase/migrations/20261115001757_subscriber_admin_management.sql` (already applied to the connected project through MCP). Server authorization and RLS independently restrict subscriber management to admins; visitors and members cannot read the list or update/delete subscriptions. See [dashboard setup](docs/dashboard.md#manage-newsletter-subscribers).
-
-This is subscription collection only, not email delivery or double opt-in. Add abuse protection (for example, CAPTCHA and rate limiting) before promoting the form widely; the public insert API itself is not rate-limited by this code.
+This is subscription collection only, not email delivery or double opt-in. Add abuse protection (for example, CAPTCHA and rate limiting) before promoting the form widely; the public insert endpoint itself is not rate-limited by this code.
 
 ## Localization
 

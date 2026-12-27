@@ -1,7 +1,6 @@
 import { createServerFn } from '@tanstack/react-start'
 
-// Public-header state contains only a verified boolean and a safe destination;
-// profiles and admin roles are never queried or exposed here.
+// Public-header state contains only a verified boolean and a safe destination.
 export const getHeaderAccount = createServerFn({ method: 'GET' })
   .validator((data: { checkSession: boolean }) => {
     if (!data || typeof data.checkSession !== 'boolean') throw new Error('Invalid request.')
@@ -11,16 +10,16 @@ export const getHeaderAccount = createServerFn({ method: 'GET' })
     const { getRequest, setResponseHeader } = await import('@tanstack/react-start/server')
     const { getBindings } = await import('../server/environment.server')
     const { getSites, isDashboardOrigin } = await import('../server/hosts')
-    const { isSupabaseConfigured, supabaseForRequest } = await import('./supabase.server')
     setResponseHeader('Cache-Control', 'private, no-store')
-    const sites = getSites(getBindings(), getRequest().url)
+    const request = getRequest()
+    const sites = getSites(getBindings(), request.url)
     let signedIn = false
-    // Dashboard/login loaders verify their own sessions. Avoid concurrent
-    // refreshes for pages which do not render the public header.
-    if (data.checkSession && isDashboardOrigin(getRequest().url, sites) && isSupabaseConfigured()) {
+    // Dashboard/login loaders verify their own sessions.
+    if (data.checkSession && isDashboardOrigin(request.url, sites)) {
       try {
-        const { data: identity, error } = await supabaseForRequest().auth.getUser()
-        signedIn = !error && Boolean(identity.user)
+        const { adminEmail, createAuth } = await import('./auth.server')
+        const session = await createAuth().api.getSession({ headers: request.headers })
+        signedIn = Boolean(session) && session!.user.email.toLowerCase() === adminEmail()
       } catch {
         // A backend outage must not make the public portfolio unavailable.
       }

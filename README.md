@@ -49,7 +49,7 @@ Create `apps/<name>/package.json` or `packages/<name>/package.json` with a uniqu
 
 Keep the build root at the **repository root** so npm installs the workspace lockfile. Use:
 
-- Worker name: `islam-sayed-portfolio`
+- Worker name: `xlancer` (must match `apps/portfolio/wrangler.jsonc`)
 - Build command: `npm run build --workspace=apps/portfolio`
 - Deploy command: `npm exec --workspace=apps/portfolio -- wrangler deploy`
 - Environment variable: `NODE_VERSION=22.20.0`

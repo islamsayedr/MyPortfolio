@@ -1,5 +1,8 @@
 // English source strings are the fallback, so new content stays readable.
 export const arabic: Record<string, string> = {
+  "Manage portfolio projects.": "أدر مشاريع معرض الأعمال.",
+  "Manage published reviews.": "أدر آراء العملاء المنشورة.",
+  "Manage newsletter subscribers.": "أدر مشتركي النشرة البريدية.",
   "Testimonials": "آراء العملاء",
   "New testimonial": "رأي عميل جديد",
   "Edit testimonial": "تعديل رأي العميل",

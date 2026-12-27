@@ -7,7 +7,7 @@ export const Route = createFileRoute('/dashboard')({
   staticData: { breadcrumb: 'Dashboard' },
   beforeLoad: async () => {
     const dashboard = await getDashboardSession()
-    if (dashboard.configured && !dashboard.user) throw redirect({ to: '/login', search: { error: undefined } })
+    if (!dashboard.user) throw redirect({ to: '/login' })
     return { dashboard }
   },
   head: ({ matches }) => localizedHead(localeFromMatches(matches), 'Dashboard'),
