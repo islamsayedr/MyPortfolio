@@ -9,13 +9,13 @@ test('apex and www serve public pages without redirects', () => {
   assert.equal(response('https://example.com/about'), null)
   assert.equal(response('https://www.example.com/work'), null)
 })
-test('main origin serves dashboard, login and callback paths in place', () => {
-  for (const path of ['/', '/dashboard', '/dashboard/account', '/dashboard/users', '/login', '/auth/callback?code=test']) {
+test('main origin serves dashboard, login and auth API paths in place', () => {
+  for (const path of ['/', '/dashboard', '/dashboard/account', '/dashboard/work', '/login', '/api/auth/sign-in/email']) {
     assert.equal(response('https://example.com' + path), null)
   }
 })
 test('www account routes canonicalize to main origin, not dash subdomain', () => {
-  for (const path of ['/dashboard', '/dashboard/users?page=1', '/login', '/auth/callback?code=test']) {
+  for (const path of ['/dashboard', '/dashboard/work?page=1', '/login', '/api/auth/sign-in/email']) {
     assert.equal(response('https://www.example.com' + path)?.headers.get('location'), 'https://example.com' + path)
   }
 })
@@ -46,7 +46,21 @@ test('localhost and previews work on their existing origin without domain config
     assert.equal(hostResponse(new Request(origin + '/dashboard'), {}), null)
   }
 })
+test('localhost stays allowed even when the production site URL is configured', () => {
+  for (const origin of ['http://localhost:4178', 'http://127.0.0.1:5173']) {
+    const sites = getSites(bindings, origin + '/dashboard')
+    assert.equal(sites.publicUrl.href, 'https://example.com/')
+    assert.equal(sites.dashboardUrl.href, 'https://example.com/dashboard')
+    assert.equal(isDashboardOrigin(origin + '/dashboard', sites), true)
+    assert.equal(hostResponse(new Request(origin + '/dashboard'), bindings), null)
+    assert.equal(hostResponse(new Request(origin + '/login'), bindings), null)
+    assert.equal(hostResponse(new Request(origin + '/about'), bindings), null)
+  }
+})
 test('auth route classification includes trailing slash variants', () => {
-  for (const path of ['/dashboard/', '/dashboard/users', '/login/', '/auth/callback/']) assert.equal(isDashboardPath(path), true)
+  for (const path of ['/dashboard/', '/dashboard/work', '/login/', '/api/auth', '/api/auth/sign-in/email']) assert.equal(isDashboardPath(path), true)
   assert.equal(isDashboardPath('/work'), false)
+  // The Supabase OAuth callback route no longer exists or canonicalizes.
+  assert.equal(isDashboardPath('/auth/callback'), false)
+  assert.equal(response('https://www.example.com/auth/callback?code=test'), null)
 })

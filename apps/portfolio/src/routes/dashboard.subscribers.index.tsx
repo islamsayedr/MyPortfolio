@@ -8,7 +8,7 @@ import { focusClass, primaryButtonClass } from '../ui'
 export const Route = createFileRoute('/dashboard/subscribers/')({
   validateSearch: subscriberSearch,
   loaderDeps: ({ search }) => search,
-  loader: ({ context, deps }) => context.dashboard.configured ? getSubscribers({ data: deps }) : null,
+  loader: ({ deps }) => getSubscribers({ data: deps }),
   component: SubscribersPage,
 })
 

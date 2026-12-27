@@ -15,23 +15,3 @@ export function profileInput(input: unknown) {
   if (typeof value.displayName !== 'string' || !value.displayName.trim() || value.displayName.trim().length > 120) throw new Error('Name must contain 1 to 120 characters.')
   return { displayName: value.displayName.trim() }
 }
-
-export function registration(input: unknown) {
-  const auth = credentials(input)
-  if (auth.password.length < 8) throw new Error('Use a password with at least 8 characters.')
-  return { ...auth, ...profileInput(input) }
-}
-
-export function userPageInput(input: unknown) {
-  const value = record(input)
-  const page = value.page ?? 0
-  if (typeof page !== 'number' || !Number.isInteger(page) || page < 0 || page > 10000) throw new Error('Invalid page.')
-  return { page }
-}
-
-export function roleInput(input: unknown) {
-  const value = record(input)
-  if (typeof value.userId !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value.userId)) throw new Error('Invalid user.')
-  if (value.role !== 'admin' && value.role !== 'user') throw new Error('Invalid role.')
-  return { userId: value.userId, role: value.role }
-}

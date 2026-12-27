@@ -2,14 +2,6 @@ import { Link, useRouter } from '@tanstack/react-router'
 import { useLocale } from '../localization'
 import { backLinkClass, pageHeadingClass, primaryButtonClass } from '../ui'
 
-export function WorkSetupNotice({ setupRequired }: { setupRequired: boolean }) {
-  const { t } = useLocale()
-  return <div className="border border-accent/20 bg-white p-6" role="alert">
-    <p>{t(setupRequired ? 'Apply the work migration to enable project management.' : 'Unable to load projects. Please try again.')}</p>
-    {setupRequired && <code className="mt-3 block break-all text-xs" dir="ltr">supabase/migrations/202611100002_work_projects.sql</code>}
-  </div>
-}
-
 export function WorkProjectNotFound() {
   const { t } = useLocale()
   return <section>

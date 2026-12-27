@@ -8,7 +8,7 @@ import { focusClass, primaryButtonClass } from '../ui'
 export const Route = createFileRoute('/dashboard/testimonials/')({
   validateSearch: testimonialSearch,
   loaderDeps: ({ search }) => search,
-  loader: ({ context, deps }) => context.dashboard.configured ? getAdminTestimonials({ data: deps }) : null,
+  loader: ({ deps }) => getAdminTestimonials({ data: deps }),
   component: TestimonialsPage,
 })
 function TestimonialsPage() {

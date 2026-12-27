@@ -1,11 +1,8 @@
-import { createFileRoute, Outlet, redirect } from '@tanstack/react-router'
+import { createFileRoute, Outlet } from '@tanstack/react-router'
 import { useLocale } from '../localization'
 import { TabNav, TabLink } from '../ui/tabs'
 
 export const Route = createFileRoute('/dashboard/about')({
-  beforeLoad: ({ context }) => {
-    if (context.dashboard.configured && context.dashboard.user?.role !== 'admin') throw redirect({ to: '/dashboard' })
-  },
   staticData: { breadcrumb: 'About' },
   component: AboutLayout,
 })

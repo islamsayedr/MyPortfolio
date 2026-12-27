@@ -1,6 +1,9 @@
-# Optional canonical main origin. Leave unset to use the current local port.
-# PUBLIC_SITE_URL="http://localhost:5173"
+# Local development secrets (copy to .dev.vars, never commit real values).
+# Generate one with: openssl rand -base64 32
+BETTER_AUTH_SECRET=""
 
-# Fill these from Supabase Project Settings / API.
-SUPABASE_URL=""
-SUPABASE_PUBLISHABLE_KEY=""
+# Optional overrides. Production values live in wrangler.jsonc vars /
+# Worker secrets; localhost is always allowed for local development.
+# PUBLIC_SITE_URL="http://localhost:5173"
+# BETTER_AUTH_URL="http://localhost:5173"
+# ADMIN_EMAIL="islamsayedr@gmail.com"

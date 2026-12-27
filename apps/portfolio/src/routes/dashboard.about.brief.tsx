@@ -4,7 +4,7 @@ import { BriefEditor } from '../about/editors'
 
 export const Route = createFileRoute('/dashboard/about/brief')({
   staticData: { breadcrumb: 'Brief summary' },
-  loader: ({ context }) => context.dashboard.configured ? getAboutBrief() : null,
+  loader: () => getAboutBrief(),
   component: BriefPage,
 })
 function BriefPage() {

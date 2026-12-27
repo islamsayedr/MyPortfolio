@@ -1,13 +1,12 @@
 import { Link, useRouter } from '@tanstack/react-router'
 import { useRef, useState, type FormEvent } from 'react'
-import type { Database } from '../auth/database'
 import { fieldClass } from '../dashboard/components'
 import { useLocale } from '../localization'
 import { focusClass, primaryButtonClass } from '../ui'
 import { saveSubscriber } from './admin.functions'
 import { subscriberInput } from './admin-validation'
 
-type Subscriber = Database['public']['Tables']['subscribers']['Row']
+type Subscriber = { id: number; email: string; created_at: string }
 
 export function SubscriberEditor({ initial }: { initial: Subscriber | null }) {
   const { t } = useLocale()

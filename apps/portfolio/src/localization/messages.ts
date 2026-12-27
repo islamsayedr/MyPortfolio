@@ -1,5 +1,8 @@
 // English source strings are the fallback, so new content stays readable.
 export const arabic: Record<string, string> = {
+  "Manage portfolio projects.": "أدر مشاريع معرض الأعمال.",
+  "Manage published reviews.": "أدر آراء العملاء المنشورة.",
+  "Manage newsletter subscribers.": "أدر مشتركي النشرة البريدية.",
   "Testimonials": "آراء العملاء",
   "New testimonial": "رأي عميل جديد",
   "Edit testimonial": "تعديل رأي العميل",
@@ -251,6 +254,14 @@ export const arabic: Record<string, string> = {
   "Unable to save your profile.": "تعذر حفظ ملفك الشخصي.",
   "Saving…": "جارٍ الحفظ…",
   "Save changes": "حفظ التغييرات",
+  "Change password": "تغيير كلمة المرور",
+  "Current password": "كلمة المرور الحالية",
+  "New password": "كلمة المرور الجديدة",
+  "Confirm new password": "تأكيد كلمة المرور الجديدة",
+  "New passwords do not match.": "كلمتا المرور الجديدتان غير متطابقتين.",
+  "Password changed.": "تم تغيير كلمة المرور.",
+  "Unable to change your password. Check your current password and try again.": "تعذر تغيير كلمة المرور. تحقق من كلمة المرور الحالية وحاول مرة أخرى.",
+  "Changing…": "جارٍ التغيير…",
   "{count} registered accounts": "{count} حسابات مسجلة",
   "Registered users and access roles": "المستخدمون المسجلون وصلاحياتهم",
   "Name": "الاسم",

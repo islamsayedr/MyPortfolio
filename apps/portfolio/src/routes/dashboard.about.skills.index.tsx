@@ -6,7 +6,7 @@ import { aboutSearch } from '../about/validation'
 export const Route = createFileRoute('/dashboard/about/skills/')({
   validateSearch: aboutSearch,
   loaderDeps: ({ search }) => search,
-  loader: ({ context, deps }) => context.dashboard.configured ? getAboutSkills({ data: deps }) : null,
+  loader: ({ deps }) => getAboutSkills({ data: deps }),
   component: ContentList,
 })
 function ContentList() {
