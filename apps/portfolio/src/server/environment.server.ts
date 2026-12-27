@@ -19,6 +19,7 @@ export type AppBindings = SiteBindings & {
   DB: D1Binding
   COVERS: CoversBucket
   ADMIN_EMAIL?: string
+  GA_MEASUREMENT_ID?: string
   BETTER_AUTH_SECRET?: string
   BETTER_AUTH_URL?: string
 }

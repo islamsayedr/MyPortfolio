@@ -1,4 +1,6 @@
+import { useEffect } from 'react'
 import { createFileRoute, Link, notFound, redirect } from '@tanstack/react-router'
+import { trackEvent } from '../analytics'
 import { ArrowLeftLinear } from 'solar-icon-set'
 import { Page } from '../components'
 import { useLocale, localizedHead, localeFromMatches } from '../localization'
@@ -30,6 +32,11 @@ export const Route = createFileRoute('/work/$projectid')({
 function ProjectPage() {
   const { project } = Route.useLoaderData()
   const { t } = useLocale()
+  const projectId = project?.id
+  const projectTitle = project?.title
+  useEffect(() => {
+    if (projectId) trackEvent('view_work_item', { item_id: projectId, item_name: projectTitle ?? '' })
+  }, [projectId, projectTitle])
   if (!project) return <Page><main className={innerPageClass}><h1 className={pageHeadingClass}>{t('Work')}</h1><p className="mt-6 text-muted">{t('Work is temporarily unavailable. Please try again later.')}</p><Link className={backLinkClass} to="/work">{t('Back to all work')}</Link></main></Page>
   return <Page>
     <main className={innerPageClass}>

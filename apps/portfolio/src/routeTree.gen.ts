@@ -15,6 +15,8 @@ import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as ForDesignersRouteImport } from './routes/for-designers'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as ReviewsRouteImport } from './routes/reviews'
+import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as WorkRouteImport } from './routes/work'
 import { Route as CoversSplatRouteImport } from './routes/covers/$'
 import { Route as DashboardIndexRouteImport } from './routes/dashboard.index'
@@ -76,6 +78,16 @@ const LoginRoute = LoginRouteImport.update({
 const ReviewsRoute = ReviewsRouteImport.update({
   id: '/reviews',
   path: '/reviews',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RobotsDottxtRoute = RobotsDottxtRouteImport.update({
+  id: '/robots.txt',
+  path: '/robots.txt',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
 const WorkRoute = WorkRouteImport.update({
@@ -258,6 +270,8 @@ export interface FileRoutesByFullPath {
   '/for-designers': typeof ForDesignersRoute
   '/login': typeof LoginRoute
   '/reviews': typeof ReviewsRoute
+  '/robots.txt': typeof RobotsDottxtRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/work': typeof WorkRouteWithChildren
   '/covers/$': typeof CoversSplatRoute
   '/dashboard/about': typeof DashboardAboutRouteWithChildren
@@ -297,6 +311,8 @@ export interface FileRoutesByTo {
   '/for-designers': typeof ForDesignersRoute
   '/login': typeof LoginRoute
   '/reviews': typeof ReviewsRoute
+  '/robots.txt': typeof RobotsDottxtRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/covers/$': typeof CoversSplatRoute
   '/dashboard/account': typeof DashboardAccountRoute
   '/work/$projectid': typeof WorkProjectidRoute
@@ -330,6 +346,8 @@ export interface FileRoutesById {
   '/for-designers': typeof ForDesignersRoute
   '/login': typeof LoginRoute
   '/reviews': typeof ReviewsRoute
+  '/robots.txt': typeof RobotsDottxtRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/work': typeof WorkRouteWithChildren
   '/covers/$': typeof CoversSplatRoute
   '/dashboard/about': typeof DashboardAboutRouteWithChildren
@@ -372,6 +390,8 @@ export interface FileRouteTypes {
     | '/for-designers'
     | '/login'
     | '/reviews'
+    | '/robots.txt'
+    | '/sitemap.xml'
     | '/work'
     | '/covers/$'
     | '/dashboard/about'
@@ -411,6 +431,8 @@ export interface FileRouteTypes {
     | '/for-designers'
     | '/login'
     | '/reviews'
+    | '/robots.txt'
+    | '/sitemap.xml'
     | '/covers/$'
     | '/dashboard/account'
     | '/work/$projectid'
@@ -443,6 +465,8 @@ export interface FileRouteTypes {
     | '/for-designers'
     | '/login'
     | '/reviews'
+    | '/robots.txt'
+    | '/sitemap.xml'
     | '/work'
     | '/covers/$'
     | '/dashboard/about'
@@ -484,6 +508,8 @@ export interface RootRouteChildren {
   ForDesignersRoute: typeof ForDesignersRoute
   LoginRoute: typeof LoginRoute
   ReviewsRoute: typeof ReviewsRoute
+  RobotsDottxtRoute: typeof RobotsDottxtRoute
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   WorkRoute: typeof WorkRouteWithChildren
   CoversSplatRoute: typeof CoversSplatRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
@@ -531,6 +557,20 @@ declare module '@tanstack/react-router' {
       path: '/reviews'
       fullPath: '/reviews'
       preLoaderRoute: typeof ReviewsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/robots.txt': {
+      id: '/robots.txt'
+      path: '/robots.txt'
+      fullPath: '/robots.txt'
+      preLoaderRoute: typeof RobotsDottxtRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/work': {
@@ -918,6 +958,8 @@ const rootRouteChildren: RootRouteChildren = {
   ForDesignersRoute: ForDesignersRoute,
   LoginRoute: LoginRoute,
   ReviewsRoute: ReviewsRoute,
+  RobotsDottxtRoute: RobotsDottxtRoute,
+  SitemapDotxmlRoute: SitemapDotxmlRoute,
   WorkRoute: WorkRouteWithChildren,
   CoversSplatRoute: CoversSplatRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
