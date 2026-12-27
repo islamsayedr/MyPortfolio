@@ -17,3 +17,6 @@ export const signInWithEmail = (email: string, password: string) =>
   authPost('sign-in/email', { email, password })
 
 export const signOut = () => authPost('sign-out', {})
+
+export const changePassword = (currentPassword: string, newPassword: string) =>
+  authPost('change-password', { currentPassword, newPassword, revokeOtherSessions: true })
