@@ -5,18 +5,16 @@ import { getMeasurementId } from '../analytics.functions'
 import { trackEvent } from '../analytics'
 import { localeInfo, translate } from '../localization/locale'
 import { getLocalization } from '../localization/request.functions'
-import { getHeaderAccount } from '../auth/header.functions'
 import { isDashboardPath } from '../server/hosts'
 import '../styles.css'
 
 export const Route = createRootRoute({
   loader: async ({ location }) => {
-    const [localization, headerAccount, analytics] = await Promise.all([
+    const [localization, analytics] = await Promise.all([
       getLocalization(),
-      getHeaderAccount({ data: { checkSession: !isDashboardPath(location.pathname) } }),
       getMeasurementId({ data: { path: location.pathname } }),
     ])
-    return { ...localization, headerAccount, measurementId: analytics.measurementId }
+    return { ...localization, measurementId: analytics.measurementId }
   },
   head: ({ loaderData }) => {
     const locale = loaderData?.locale ?? 'en-US'
