@@ -2,6 +2,7 @@ import { useRef, useState, type FormEvent } from 'react'
 import { useLocale } from '../localization'
 import { focusClass } from '../ui'
 import { subscribe } from './actions.functions'
+import { trackEvent } from '../analytics'
 import { subscriptionError } from './subscription'
 import { subscriptionInput } from './validation'
 
@@ -30,6 +31,7 @@ export function NewsletterForm() {
     setFailed(false)
     try {
       await subscribe({ data })
+      trackEvent('newsletter_subscribe')
       setEmail('')
       setMessage('Thanks for subscribing!')
     } catch {
