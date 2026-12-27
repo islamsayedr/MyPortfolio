@@ -25,6 +25,7 @@
     ],
     "vars": {
         "ADMIN_EMAIL": "islamsayedr@gmail.com",
+        "GA_MEASUREMENT_ID": "G-H0YYVQC31R",
         "PUBLIC_SITE_URL": "https://xlancer.dev"
     },
     "workers_dev": true
