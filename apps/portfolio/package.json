@@ -46,7 +46,7 @@
     "tailwindcss": "^4.3.5",
     "tsx": "^4.23.15",
     "typescript": "latest",
-    "vite": "latest",
+    "vite": "^8.4.6",
     "wrangler": "^4.158.0"
   }
 }
