@@ -1,6 +1,6 @@
-import { Link, useLoaderData } from '@tanstack/react-router'
+import { Link } from '@tanstack/react-router'
 import { useEffect, useState, type ReactNode } from 'react'
-import { FaHandPaper, FaShieldAlt, FaHandsHelping, FaDove } from 'react-icons/fa'
+import { FaHandPaper, FaShieldAlt, FaHandsHelping, FaDove, FaLinkedinIn, FaTelegramPlane } from 'react-icons/fa'
 import { Home2Linear, UserRoundedLinear, PaletteLinear } from 'solar-icon-set'
 import { containerClass, focusClass, sectionHeadingClass } from './ui'
 import { LocaleSwitcher, useLocale } from './localization'
@@ -22,7 +22,6 @@ const navigationItems = [
 
 export function Header() {
   const { t, direction } = useLocale()
-  const { headerAccount } = useLoaderData({ from: '__root__' })
   const [scrolled, setScrolled] = useState(false)
 
   useEffect(() => {
@@ -53,8 +52,9 @@ export function Header() {
       <nav className="hidden items-center justify-center gap-[26px] md:flex" aria-label={t('Primary navigation')}>
         {navigationItems.map(item => <Link key={item.to} to={item.to} className={navClass} activeProps={{ className: '!text-accent font-medium' }} activeOptions={{ exact: item.to === '/' }}>{t(item.label)}</Link>)}
       </nav>
-      <div className="flex items-center justify-self-end gap-3 md:gap-3.5">
-        <a className={`inline-flex h-8 shrink-0 items-center justify-center border border-accent/20 px-3 text-xs font-medium text-accent hover:bg-accent/5 ${focusClass}`} href={headerAccount.href}>{t(headerAccount.signedIn ? 'Dashboard' : 'Login')}</a>
+      <div className="flex items-center justify-self-end gap-2 md:gap-2.5">
+        <a className={`grid size-8 shrink-0 place-items-center bg-paper text-[15px] text-muted hover:bg-accent hover:text-paper ${focusClass}`} href="https://www.linkedin.com/in/islamsayedr" target="_blank" rel="noreferrer" aria-label="LinkedIn"><FaLinkedinIn aria-hidden="true" /></a>
+        <a className={`grid size-8 shrink-0 place-items-center bg-paper text-[15px] text-muted hover:bg-accent hover:text-paper ${focusClass}`} href="https://t.me/islamsayedr" target="_blank" rel="noreferrer" aria-label="Telegram"><FaTelegramPlane aria-hidden="true" /></a>
         <LocaleSwitcher />
       </div>
     </div>
